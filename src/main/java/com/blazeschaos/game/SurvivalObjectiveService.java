@@ -199,10 +199,14 @@ public final class SurvivalObjectiveService implements Listener {
     }
 
     public boolean isChaosShard(@Nullable ItemStack stack) {
-        if (stack == null || !stack.hasItemMeta()) {
+        if (stack == null || stack.getType().isAir()) {
             return false;
         }
-        return stack.getItemMeta().getPersistentDataContainer().has(shardKey, PersistentDataType.BYTE);
+        if (stack.hasItemMeta()
+                && stack.getItemMeta().getPersistentDataContainer().has(shardKey, PersistentDataType.BYTE)) {
+            return true;
+        }
+        return ItemsAdderHook.isCustomItem(stack, ItemsAdderHook.configuredId(plugin));
     }
 
     public @NotNull ItemStack createChaosShard() {

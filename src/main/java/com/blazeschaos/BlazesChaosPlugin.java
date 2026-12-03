@@ -133,6 +133,7 @@ public final class BlazesChaosPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(guiManager, this);
         Bukkit.getPluginManager().registerEvents(buildManager, this);
         survivalObjectiveService.register();
+        com.blazeschaos.util.ItemsAdderHook.hookLoadEvent(this);
 
         animationManager.start();
         scoreboardManager.start();
