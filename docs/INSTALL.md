@@ -23,7 +23,7 @@ plugins/BlazesChaos/
   playerdata/        # reserved
   database/          # reserved (SQLite file is stats.db at the plugin root)
   logs/
-  itemsadder/        # copy into plugins/ItemsAdder/contents/ (see itemsadder README)
+  itemsadder/        # copy into plugins/ItemsAdder/contents/ (or use BlazesChaos-ItemsAdder-Pack.zip)
 ```
 
 ## Commands
@@ -31,3 +31,14 @@ plugins/BlazesChaos/
 `/bc`, `/bchaos`, `/blazechaos`
 
 Useful extras: `/bc menu`, `/bc stats`, `/bc cosmetics`, `/bc build`, `/bc admin`, `/bc eventsdifficulty <easy|normal|hard|hardcore|extreme|impossible>`.
+
+## ItemsAdder Chaos Shard pack
+
+Extract `BlazesChaos-ItemsAdder-Pack.zip` into `plugins/ItemsAdder/contents/` so you have:
+
+- `plugins/ItemsAdder/contents/blazeschaos/configs/chaos_shard.yml`
+- `plugins/ItemsAdder/contents/blazeschaos/textures/item/chaos_shard.png`
+
+Then run `/iazip` and join with the generated pack. Give `/iaget blazeschaos:chaos_shard` to confirm.
+
+This pack is the shard item only. Do not use it for GUIs.

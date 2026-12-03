@@ -1,0 +1,24 @@
+# Blaze's Chaos — Chaos Shard (ItemsAdder item only)
+# Identifier used by the plugin: blazeschaos:chaos_shard
+# This pack does NOT define GUIs. Blaze's Chaos menus stay vanilla inventories.
+info:
+  namespace: blazeschaos
+
+items:
+  chaos_shard:
+    enabled: true
+    display_name: "<light_purple><bold>Chaos Shard</bold></light_purple>"
+    name: "<light_purple><bold>Chaos Shard</bold></light_purple>"
+    lore:
+      - "<gray>The heart of chaos.</gray>"
+      - "<yellow>Obtain this to win Solo Survival.</yellow>"
+    # IA 4.0.13+ / Minecraft 1.21.4+
+    material: AMETHYST_SHARD
+    graphics:
+      texture: item/chaos_shard
+    # Legacy IA 3.x / older clients (same texture, auto-generated model)
+    resource:
+      material: AMETHYST_SHARD
+      generate: true
+      textures:
+        - item/chaos_shard
