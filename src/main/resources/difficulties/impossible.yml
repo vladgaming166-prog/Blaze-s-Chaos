@@ -1,0 +1,15 @@
+# IMPOSSIBLE — genuinely hard, still fair: short warnings, stacked chaos, lethal anvils
+display: "<gradient:#FF0000:#8B0000>Impossible</gradient>"
+frequency-multiplier: 2.8
+intensity-multiplier: 3.0
+damage-multiplier: 2.8
+rise-speed-multiplier: 2.7
+meteor-multiplier: 3.0
+lightning-multiplier: 2.9
+mob-multiplier: 2.8
+explosion-multiplier: 3.0
+knockback-multiplier: 2.1
+warning-multiplier: 0.35
+combined-chance: 0.42
+scale-per-minute: 0.09
+grace-seconds: 2

@@ -1,0 +1,16 @@
+info:
+  namespace: blazeschaos
+items:
+  chaos_shard:
+    display_name: "<light_purple><bold>Chaos Shard</bold></light_purple>"
+    permission: blazeschaos.shard
+    resource:
+      material: AMETHYST_SHARD
+      generate: true
+      # Place YOUR texture file at:
+      # plugins/ItemsAdder/contents/BlazesChaos/resourcepack/blazeschaos/textures/item/chaos_shard.png
+      textures:
+        - item/chaos_shard
+    lore:
+      - "<gray>The heart of chaos.</gray>"
+      - "<yellow>Obtain this to win Solo Survival.</yellow>"

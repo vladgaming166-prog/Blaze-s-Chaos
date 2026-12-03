@@ -63,6 +63,11 @@ public final class BlazeChaosCommand implements CommandExecutor, TabCompleter {
             case "solosurvivalwintime", "survivalwintime", "wintime" -> handleSoloSurvivalWinTime(sender, args);
             case "troll" -> handleTroll(sender, args);
             case "npc" -> plugin.npcCommands().handle(sender, args);
+            case "menu", "gui" -> handleMenu(sender);
+            case "admin" -> handleAdminGui(sender);
+            case "build" -> handleBuild(sender, args);
+            case "stats", "statistics" -> handleStats(sender);
+            case "cosmetics" -> handleCosmetics(sender);
             case "version" -> plugin.lang().send(sender, "general.version",
                     Map.of("version", plugin.getPluginMeta().getVersion()));
             case "createarena" -> plugin.lang().send(sender, "general.unknown-command");
@@ -344,6 +349,58 @@ public final class BlazeChaosCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void handleMenu(@NotNull CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            plugin.lang().send(sender, "general.player-only");
+            return;
+        }
+        plugin.guiManager().openMain(player);
+    }
+
+    private void handleAdminGui(@NotNull CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            plugin.lang().send(sender, "general.player-only");
+            return;
+        }
+        if (!player.hasPermission("blazechaos.admin")) {
+            plugin.lang().send(player, "general.no-permission");
+            return;
+        }
+        plugin.guiManager().open(player, "admin-panel");
+    }
+
+    private void handleBuild(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (!(sender instanceof Player player)) {
+            plugin.lang().send(sender, "general.player-only");
+            return;
+        }
+        if (args.length >= 2 && args[1].equalsIgnoreCase("leave")) {
+            plugin.buildManager().leave(player);
+            return;
+        }
+        if (args.length >= 2 && args[1].equalsIgnoreCase("menu")) {
+            plugin.guiManager().open(player, "build-menu");
+            return;
+        }
+        plugin.buildManager().enter(player);
+    }
+
+    private void handleStats(@NotNull CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            plugin.lang().send(sender, "general.player-only");
+            return;
+        }
+        plugin.guiManager().open(player, "statistics");
+    }
+
+    private void handleCosmetics(@NotNull CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            plugin.lang().send(sender, "general.player-only");
+            return;
+        }
+        plugin.guiManager().open(player, "cosmetics");
+    }
+
     private void handleJoin(@NotNull CommandSender sender, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
             plugin.lang().send(sender, "general.player-only");
@@ -569,7 +626,8 @@ public final class BlazeChaosCommand implements CommandExecutor, TabCompleter {
                     "coins", "balance", "shop", "language", "enablerandomchestloot",
                     "eventsdifficulty", "chestlootrarity", "npc",
                     "enablemultimodesforsinglemap", "setvictoryaltar",
-                    "solosurvivalwintime", "troll"
+                    "solosurvivalwintime", "troll",
+                    "menu", "gui", "admin", "build", "stats", "cosmetics"
             ));
         }
         if (args.length >= 2 && args[0].equalsIgnoreCase("npc")) {
@@ -598,7 +656,7 @@ public final class BlazeChaosCommand implements CommandExecutor, TabCompleter {
             }
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("join")) {
-            return filter(args[2], Arrays.asList("solo", "teams", "mega", "solo_survival"));
+            return filter(args[2], Arrays.asList("solo", "teams", "mega", "solo_survival", "build"));
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("troll")
                 && !args[1].equalsIgnoreCase("stop")) {

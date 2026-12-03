@@ -58,11 +58,13 @@ playing:
   title: "%animation:title%"
   lines:
     - ""
-    - "<gray>Alive: <red>%blazechaos_alive%</red>"
-    - "<gray>Event: <yellow>%blazechaos_event%</yellow>"
-    - "<gray>Next: <aqua>%blazechaos_next_event%s</aqua>"
-    - "<gray>Time: <white>%blazechaos_time%s</white>"
-    - "<gray>Map: <aqua>%blazechaos_map%</aqua>"
+    - "<white>Mode </white><aqua>%blazechaos_mode%</aqua>"
+    - "<white>Difficulty </white><gold>%blazechaos_difficulty%</gold>"
+    - "<white>Alive </white><red>%blazechaos_alive%</red>"
+    - "<white>Event </white><yellow>%blazechaos_event%</yellow>"
+    - "<white>Next </white><aqua>%blazechaos_next_event%s</aqua>"
+    - "<white>Time </white><white>%blazechaos_time%s</white>"
+    - "<white>Map </white><aqua>%blazechaos_map%</aqua>"
     - ""
 
 spectator:

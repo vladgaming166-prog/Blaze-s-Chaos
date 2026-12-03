@@ -309,9 +309,9 @@ public final class LobbyManager {
 
     public void handleLobbyItem(@NotNull Player player, @NotNull String id) {
         switch (id) {
-            case KEY_BROWSER -> openGameBrowser(player);
+            case KEY_BROWSER -> plugin.guiManager().openMain(player);
             case KEY_QUICK_JOIN -> plugin.gameManager().join(player, null);
-            case KEY_INFO -> sendInfo(player);
+            case KEY_INFO -> plugin.guiManager().open(player, "statistics");
             case KEY_SHOP -> plugin.shopManager().open(player);
             case KEY_LEAVE, KEY_LEAVE_GAME -> {
                 if (plugin.gameManager().getByPlayer(player) != null) {

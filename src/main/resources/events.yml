@@ -60,6 +60,19 @@ enabled-events:
   water-tornado: true
   wither-curse: true
   zombie-apocalypse: true
+  water-flood: true
+  lava-flood: true
+  rising-void: true
+  block-decay: true
+  gravity-chaos: true
+  toxic-rain: true
+  explosive-blocks: true
+  extreme-wind: true
+  frozen-arena: true
+  disappearing-platforms: true
+  double-chaos: true
+  random-effects: true
+  anvil-rain: true
 
 duration:
   acid-rain: 30
@@ -115,6 +128,19 @@ duration:
   water-tornado: 30
   wither-curse: 30
   zombie-apocalypse: 30
+  water-flood: 35
+  lava-flood: 35
+  rising-void: 25
+  block-decay: 25
+  gravity-chaos: 25
+  toxic-rain: 25
+  explosive-blocks: 20
+  extreme-wind: 25
+  frozen-arena: 30
+  disappearing-platforms: 25
+  double-chaos: 20
+  random-effects: 25
+  anvil-rain: 25
 
 chance:
   acid-rain: 10
@@ -170,6 +196,19 @@ chance:
   water-tornado: 7
   wither-curse: 10
   zombie-apocalypse: 10
+  water-flood: 8
+  lava-flood: 7
+  rising-void: 6
+  block-decay: 8
+  gravity-chaos: 8
+  toxic-rain: 8
+  explosive-blocks: 6
+  extreme-wind: 8
+  frozen-arena: 7
+  disappearing-platforms: 6
+  double-chaos: 5
+  random-effects: 10
+  anvil-rain: 8
 
 cooldown:
   acid-rain: 90
@@ -225,6 +264,19 @@ cooldown:
   water-tornado: 90
   wither-curse: 90
   zombie-apocalypse: 90
+  water-flood: 90
+  lava-flood: 100
+  rising-void: 110
+  block-decay: 90
+  gravity-chaos: 80
+  toxic-rain: 90
+  explosive-blocks: 100
+  extreme-wind: 80
+  frozen-arena: 90
+  disappearing-platforms: 90
+  double-chaos: 120
+  random-effects: 70
+  anvil-rain: 90
 
 start-delay:
   acid-rain: 0
@@ -280,6 +332,19 @@ start-delay:
   water-tornado: 0
   wither-curse: 0
   zombie-apocalypse: 0
+  water-flood: 0
+  lava-flood: 0
+  rising-void: 0
+  block-decay: 0
+  gravity-chaos: 0
+  toxic-rain: 0
+  explosive-blocks: 0
+  extreme-wind: 0
+  frozen-arena: 0
+  disappearing-platforms: 0
+  double-chaos: 0
+  random-effects: 0
+  anvil-rain: 0
 
 display-names:
   acid-rain: "<green>Acid Rain</green>"
@@ -335,6 +400,70 @@ display-names:
   water-tornado: "<aqua>Water Tornado</aqua>"
   wither-curse: "<dark_gray>Wither Curse</dark_gray>"
   zombie-apocalypse: "<dark_green>Zombie Apocalypse</dark_green>"
+  water-flood: "<blue>Water Flood</blue>"
+  lava-flood: "<red>Lava Flood</red>"
+  rising-void: "<dark_gray>Rising Void</dark_gray>"
+  block-decay: "<gray>Block Decay</gray>"
+  gravity-chaos: "<white>Gravity Chaos</white>"
+  toxic-rain: "<dark_green>Toxic Rain</dark_green>"
+  explosive-blocks: "<gold>Explosive Blocks</gold>"
+  extreme-wind: "<white>Extreme Wind</white>"
+  frozen-arena: "<aqua>Frozen Arena</aqua>"
+  disappearing-platforms: "<gray>Disappearing Platforms</gray>"
+  double-chaos: "<light_purple>Double Chaos</light_purple>"
+  random-effects: "<blue>Random Effects</blue>"
+  anvil-rain: "<gray>Anvil Rain</gray>"
+
+default-warning-seconds: 3
+warning-seconds:
+  lava-flood: 5
+  water-flood: 5
+  rising-void: 6
+  anvil-rain: 4
+  falling-anvils: 4
+
+combined-chaos:
+  enabled: true
+  events: 2
+  # Extra chance is also scaled by difficulty.combined-chance
+  chance: 0.12
+  incompatible:
+    flood:
+      - lava-rising
+      - lava-flood
+      - water-flood
+    water-flood:
+      - flood
+      - lava-rising
+      - lava-flood
+    lava-rising:
+      - flood
+      - water-flood
+      - lava-flood
+    lava-flood:
+      - flood
+      - water-flood
+      - lava-rising
+    freeze:
+      - firestorm
+      - frozen-arena
+    ice-age:
+      - firestorm
+      - lava-flood
+    frozen-arena:
+      - firestorm
+      - lava-flood
+    high-gravity:
+      - low-gravity
+      - gravity-chaos
+    low-gravity:
+      - high-gravity
+    falling-anvils:
+      - anvil-rain
+    anvil-rain:
+      - falling-anvils
+    double-chaos:
+      - double-chaos
 
 settings:
 

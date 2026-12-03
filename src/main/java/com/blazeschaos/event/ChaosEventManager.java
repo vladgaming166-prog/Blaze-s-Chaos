@@ -3,15 +3,20 @@ package com.blazeschaos.event;
 import com.blazeschaos.BlazesChaosPlugin;
 import com.blazeschaos.event.events.AcidRainEvent;
 import com.blazeschaos.event.events.BlindnessStormEvent;
+import com.blazeschaos.event.events.BlockDecayEvent;
 import com.blazeschaos.event.events.BlockPartyEvent;
 import com.blazeschaos.event.events.BloodMoonEvent;
 import com.blazeschaos.event.events.ChickenMadnessEvent;
 import com.blazeschaos.event.events.CreeperMadnessEvent;
 import com.blazeschaos.event.events.DarknessEvent;
+import com.blazeschaos.event.events.DisappearingPlatformsEvent;
+import com.blazeschaos.event.events.DoubleChaosEvent;
 import com.blazeschaos.event.events.DoubleDamageEvent;
 import com.blazeschaos.event.events.EarthquakeEvent;
 import com.blazeschaos.event.events.EndermanChaosEvent;
+import com.blazeschaos.event.events.ExplosiveBlocksEvent;
 import com.blazeschaos.event.events.ExplodingChickensEvent;
+import com.blazeschaos.event.events.ExtremeWindEvent;
 import com.blazeschaos.event.events.FallingAnvilsEvent;
 import com.blazeschaos.event.events.FallingBlocksEvent;
 import com.blazeschaos.event.events.FastMiningEvent;
@@ -19,11 +24,14 @@ import com.blazeschaos.event.events.FireSpreadEvent;
 import com.blazeschaos.event.events.FirestormEvent;
 import com.blazeschaos.event.events.FloodEvent;
 import com.blazeschaos.event.events.FreezeEvent;
+import com.blazeschaos.event.events.FrozenArenaEvent;
+import com.blazeschaos.event.events.GravityChaosEvent;
 import com.blazeschaos.event.events.HighGravityEvent;
 import com.blazeschaos.event.events.IceAgeEvent;
 import com.blazeschaos.event.events.InventoryShuffleEvent;
 import com.blazeschaos.event.events.InvisiblePlayersEvent;
 import com.blazeschaos.event.events.KnockbackMadnessEvent;
+import com.blazeschaos.event.events.LavaFloodEvent;
 import com.blazeschaos.event.events.LavaGeysersEvent;
 import com.blazeschaos.event.events.LavaRisingEvent;
 import com.blazeschaos.event.events.LightningStormEvent;
@@ -34,11 +42,13 @@ import com.blazeschaos.event.events.NightVisionOnlyEvent;
 import com.blazeschaos.event.events.NoJumpEvent;
 import com.blazeschaos.event.events.OnlyBowsEvent;
 import com.blazeschaos.event.events.PoisonCloudEvent;
+import com.blazeschaos.event.events.RandomEffectsEvent;
 import com.blazeschaos.event.events.RandomExplosionsEvent;
 import com.blazeschaos.event.events.RandomFireballsEvent;
 import com.blazeschaos.event.events.RandomPotionsEvent;
 import com.blazeschaos.event.events.RandomTeleportEvent;
 import com.blazeschaos.event.events.ResistanceEvent;
+import com.blazeschaos.event.events.RisingVoidEvent;
 import com.blazeschaos.event.events.SandstormEvent;
 import com.blazeschaos.event.events.SilverfishInfestationEvent;
 import com.blazeschaos.event.events.SkeletonArmyEvent;
@@ -48,6 +58,7 @@ import com.blazeschaos.event.events.SpleefEvent;
 import com.blazeschaos.event.events.StrongWindEvent;
 import com.blazeschaos.event.events.TNTRainEvent;
 import com.blazeschaos.event.events.TornadoEvent;
+import com.blazeschaos.event.events.ToxicRainEvent;
 import com.blazeschaos.event.events.TreeExplosionEvent;
 import com.blazeschaos.event.events.TreeGrowthEvent;
 import com.blazeschaos.event.events.VolcanoEvent;
@@ -92,22 +103,32 @@ public final class ChaosEventManager {
         register(new ChickenMadnessEvent());
         register(new CreeperMadnessEvent());
         register(new DarknessEvent());
+        register(new DisappearingPlatformsEvent());
+        register(new DoubleChaosEvent());
         register(new DoubleDamageEvent());
+        register(new BlockDecayEvent());
         register(new EarthquakeEvent());
         register(new EndermanChaosEvent());
+        register(new ExplosiveBlocksEvent());
         register(new ExplodingChickensEvent());
+        register(new ExtremeWindEvent());
         register(new FallingAnvilsEvent());
+        register(new FallingAnvilsEvent("anvil-rain", "Anvil Rain"));
         register(new FallingBlocksEvent());
         register(new FastMiningEvent());
         register(new FireSpreadEvent());
         register(new FirestormEvent());
         register(new FloodEvent());
+        register(new FloodEvent("water-flood", "Water Flood"));
         register(new FreezeEvent());
+        register(new FrozenArenaEvent());
+        register(new GravityChaosEvent());
         register(new HighGravityEvent());
         register(new IceAgeEvent());
         register(new InventoryShuffleEvent());
         register(new InvisiblePlayersEvent());
         register(new KnockbackMadnessEvent());
+        register(new LavaFloodEvent());
         register(new LavaGeysersEvent());
         register(new LavaRisingEvent());
         register(new LightningStormEvent());
@@ -118,7 +139,9 @@ public final class ChaosEventManager {
         register(new NoJumpEvent());
         register(new OnlyBowsEvent());
         register(new PoisonCloudEvent());
+        register(new RandomEffectsEvent());
         register(new RandomExplosionsEvent());
+        register(new RisingVoidEvent());
         register(new RandomFireballsEvent());
         register(new RandomPotionsEvent());
         register(new RandomTeleportEvent());
@@ -132,6 +155,7 @@ public final class ChaosEventManager {
         register(new StrongWindEvent());
         register(new TNTRainEvent());
         register(new TornadoEvent());
+        register(new ToxicRainEvent());
         register(new TreeExplosionEvent());
         register(new TreeGrowthEvent());
         register(new VolcanoEvent());
@@ -157,6 +181,18 @@ public final class ChaosEventManager {
 
     public @Nullable ChaosEvent get(@NotNull String id) {
         return events.get(id.toLowerCase());
+    }
+
+    public boolean conflicts(@NotNull ChaosEvent a, @NotNull ChaosEvent b) {
+        if (a.getId().equals(b.getId())) {
+            return true;
+        }
+        List<String> list = plugin.configs().events().getStringList("combined-chaos.incompatible." + a.getId());
+        if (list.contains(b.getId())) {
+            return true;
+        }
+        list = plugin.configs().events().getStringList("combined-chaos.incompatible." + b.getId());
+        return list.contains(a.getId());
     }
 
     public int intervalSeconds() {

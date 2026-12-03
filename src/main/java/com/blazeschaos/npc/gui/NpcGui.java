@@ -302,6 +302,7 @@ public final class NpcGui implements Listener {
             case TEAMS -> Material.GOLDEN_SWORD;
             case MEGA -> Material.DIAMOND_SWORD;
             case SOLO_SURVIVAL -> Material.AMETHYST_SHARD;
+            case BUILD_YOUR_OWN_MAP -> Material.GRASS_BLOCK;
         };
         ItemStack item = new ItemBuilder(icon)
                 .name(mode.colorName())

@@ -1,0 +1,14 @@
+display: "<dark_red>Extreme</dark_red>"
+frequency-multiplier: 2.2
+intensity-multiplier: 2.4
+damage-multiplier: 2.25
+rise-speed-multiplier: 2.2
+meteor-multiplier: 2.4
+lightning-multiplier: 2.3
+mob-multiplier: 2.2
+explosion-multiplier: 2.4
+knockback-multiplier: 1.8
+warning-multiplier: 0.5
+combined-chance: 0.32
+scale-per-minute: 0.07
+grace-seconds: 2

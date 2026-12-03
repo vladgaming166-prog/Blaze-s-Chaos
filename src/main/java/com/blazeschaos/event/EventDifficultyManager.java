@@ -52,6 +52,10 @@ public final class EventDifficultyManager {
     }
 
     private @NotNull ConfigurationSection section() {
+        FileConfiguration file = plugin.configs().difficultyFile(difficulty.name().toLowerCase(Locale.ROOT));
+        if (file != null && !file.getKeys(false).isEmpty()) {
+            return file;
+        }
         FileConfiguration config = plugin.configs().config();
         ConfigurationSection section = config.getConfigurationSection("difficulty." + difficulty.name().toLowerCase(Locale.ROOT));
         if (section == null) {
@@ -94,6 +98,47 @@ public final class EventDifficultyManager {
 
     public double knockbackMultiplier() {
         return section().getDouble("knockback-multiplier", defaultIntensity());
+    }
+
+    public double warningMultiplier() {
+        return section().getDouble("warning-multiplier", switch (difficulty) {
+            case EASY -> 1.4;
+            case NORMAL -> 1.0;
+            case HARD -> 0.8;
+            case HARDCORE -> 0.65;
+            case EXTREME -> 0.5;
+            case IMPOSSIBLE -> 0.35;
+        });
+    }
+
+    public double combinedChance(int gameSeconds) {
+        double base = section().getDouble("combined-chance", switch (difficulty) {
+            case EASY -> 0.05;
+            case NORMAL -> 0.12;
+            case HARD -> 0.18;
+            case HARDCORE -> 0.24;
+            case EXTREME -> 0.32;
+            case IMPOSSIBLE -> 0.42;
+        });
+        return Math.min(0.75, base * progressiveIntensity(gameSeconds));
+    }
+
+    public double progressiveIntensity(int gameSeconds) {
+        double perMinute = section().getDouble("scale-per-minute", 0.04);
+        return 1.0 + Math.max(0, gameSeconds) / 60.0 * perMinute;
+    }
+
+    public double progressiveSpeed(int gameSeconds) {
+        return 1.0 + (progressiveIntensity(gameSeconds) - 1.0) * 0.6;
+    }
+
+    public int scaledWarningSeconds(int base) {
+        return scaledWarningSeconds(base, 0);
+    }
+
+    public int scaledWarningSeconds(int base, int gameSeconds) {
+        int scaled = (int) Math.round(base * warningMultiplier() / progressiveSpeed(gameSeconds));
+        return Math.max(0, scaled);
     }
 
     public int scaledIntervalSeconds(int base) {

@@ -99,6 +99,9 @@ public final class GameManager {
 
     public boolean join(@NotNull Player player, @Nullable Arena arena, @NotNull GameModeType mode,
                         @Nullable SurvivalObjective objective) {
+        if (mode.isBuildMode()) {
+            return plugin.buildManager().enter(player);
+        }
         if (getByPlayer(player) != null) {
             plugin.lang().send(player, "game.already-in");
             return false;
@@ -208,6 +211,9 @@ public final class GameManager {
             }
             GameInstance game = new GameInstance(plugin, arena, mode, instanceId, instanceWorld, objective);
             games.put(instanceId, game);
+            if (arena.isCustomMap()) {
+                plugin.buildManager().pasteInto(world, arena);
+            }
             game.startTicking();
             if (game.join(player)) {
                 playerInstance.put(player.getUniqueId(), instanceId);
@@ -221,6 +227,10 @@ public final class GameManager {
     }
 
     public boolean leave(@NotNull Player player) {
+        if (plugin.buildManager().isBuilding(player)) {
+            plugin.buildManager().leave(player);
+            return true;
+        }
         GameInstance game = getByPlayer(player);
         if (game == null) {
             plugin.lang().send(player, "game.not-in");

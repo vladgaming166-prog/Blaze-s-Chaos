@@ -1,0 +1,30 @@
+id: settings
+title: "<yellow>Settings</yellow>"
+size: 27
+filler:
+  enabled: true
+  material: LIGHT_GRAY_STAINED_GLASS_PANE
+  name: " "
+items:
+  shop:
+    slot: 11
+    material: EMERALD
+    name: "<green>Shop</green>"
+    action: "COMMAND:bc shop"
+  language:
+    slot: 13
+    material: BOOK
+    name: "<aqua>Language</aqua>"
+    lore:
+      - "<gray>/bc language en|ro"
+    action: "COMMAND:bc language"
+  cosmetics:
+    slot: 15
+    material: FIREWORK_ROCKET
+    name: "<light_purple>Cosmetics</light_purple>"
+    action: OPEN_COSMETICS
+  back:
+    slot: 22
+    material: ARROW
+    name: "<red>Back</red>"
+    action: BACK

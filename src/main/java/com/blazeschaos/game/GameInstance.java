@@ -2,7 +2,9 @@ package com.blazeschaos.game;
 
 import com.blazeschaos.BlazesChaosPlugin;
 import com.blazeschaos.arena.Arena;
+import com.blazeschaos.event.BlockBatcher;
 import com.blazeschaos.event.ChaosEvent;
+import com.blazeschaos.event.TemporaryBlockStore;
 import com.blazeschaos.util.ColorUtil;
 import com.blazeschaos.util.StoredLocation;
 import com.blazeschaos.world.EntityCleanup;
@@ -52,6 +54,8 @@ public final class GameInstance {
     private final Map<UUID, ItemStack[]> inventoryBackup = new ConcurrentHashMap<>();
     private final Map<UUID, BossBar> bossBars = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> joinTicks = new ConcurrentHashMap<>();
+    private final TemporaryBlockStore tempBlocks = new TemporaryBlockStore();
+    private final BlockBatcher blockBatcher = new BlockBatcher();
 
     private GameState state = GameState.WAITING;
     private int countdown;
@@ -286,6 +290,14 @@ public final class GameInstance {
 
     public int aliveCount() {
         return alive.size();
+    }
+
+    public @NotNull TemporaryBlockStore tempBlocks() {
+        return tempBlocks;
+    }
+
+    public @NotNull BlockBatcher blockBatcher() {
+        return blockBatcher;
     }
 
     public void trackEntity(@NotNull Entity entity) {
@@ -528,7 +540,10 @@ public final class GameInstance {
             case WAITING, LOBBY -> {
             }
             case STARTING -> tickStarting();
-            case PLAYING, CHAOS_EVENT, DEATHMATCH -> tickPlaying();
+            case PLAYING, CHAOS_EVENT, DEATHMATCH -> {
+                blockBatcher.tick();
+                tickPlaying();
+            }
             case ENDING -> tickEnding();
             default -> {
             }
@@ -787,20 +802,43 @@ public final class GameInstance {
         }
     }
 
+    public void forceCombinedChaos() {
+        if (!state.isActive()) {
+            return;
+        }
+        startChaosWave(true, true);
+    }
+
     private void startChaosWave(boolean forced) {
+        startChaosWave(forced, false);
+    }
+
+    private void startChaosWave(boolean forced, boolean forceCombo) {
         int maxConcurrent = Math.max(1, plugin.configs().events().getInt("max-concurrent-events", 2));
-        int toStart = forced ? 1 : Math.max(1, plugin.configs().events().getInt("events-per-wave", 1));
+        boolean combo = forceCombo || (!forced && plugin.configs().events().getBoolean("combined-chaos.enabled", true)
+                && Math.random() < plugin.difficultyManager().combinedChance(getGameSeconds()));
+        int toStart = forced && !forceCombo ? 1 : Math.max(1, plugin.configs().events().getInt("events-per-wave", 1));
+        if (combo) {
+            toStart = Math.max(toStart, plugin.configs().events().getInt("combined-chaos.events", 2));
+            maxConcurrent = Math.max(maxConcurrent, toStart);
+        }
         int started = 0;
-        List<ChaosEvent> exclude = getActiveEvents();
+        List<ChaosEvent> exclude = new ArrayList<>(getActiveEvents());
+        if (combo) {
+            ChaosEvent doubleChaos = plugin.eventManager().get("double-chaos");
+            if (doubleChaos != null) {
+                exclude.add(doubleChaos);
+            }
+        }
         while (started < toStart && activeEvents.size() < maxConcurrent) {
             ChaosEvent next = plugin.eventManager().pickRandom(exclude);
             if (next == null) {
                 break;
             }
-            // Avoid duplicate IDs in concurrent list
             boolean already = false;
             for (ActiveChaos active : activeEvents) {
-                if (active.event().getId().equals(next.getId())) {
+                if (active.event().getId().equals(next.getId())
+                        || plugin.eventManager().conflicts(active.event(), next)) {
                     already = true;
                     break;
                 }
@@ -823,7 +861,12 @@ public final class GameInstance {
     public void startChaosEvent(@NotNull ChaosEvent event) {
         int scaledDuration = plugin.difficultyManager().scaledDuration(event.getDurationSeconds());
         int durationTicks = Math.max(20, scaledDuration * 20);
-        int delayTicks = Math.max(0, event.getStartDelaySeconds()) * 20;
+        int warning = event.getStartDelaySeconds();
+        if (warning <= 0) {
+            warning = plugin.configs().events().getInt("warning-seconds." + event.getId(),
+                    plugin.configs().events().getInt("default-warning-seconds", 3));
+        }
+        int delayTicks = Math.max(0, plugin.difficultyManager().scaledWarningSeconds(warning, getGameSeconds())) * 20;
         activeEvents.add(new ActiveChaos(event, durationTicks, delayTicks, false));
         if (state != GameState.DEATHMATCH) {
             state = GameState.CHAOS_EVENT;
@@ -899,6 +942,13 @@ public final class GameInstance {
         }
         activeEvents.clear();
         chaosSchedulerPaused = false;
+        blockBatcher.flush();
+        World world = getInstanceWorld();
+        if (world != null) {
+            tempBlocks.restoreAll(world);
+        }
+        blockBatcher.clear();
+        tempBlocks.clear();
     }
 
     private void beginDeathmatch() {
@@ -941,8 +991,14 @@ public final class GameInstance {
         spectators.add(player.getUniqueId());
         graceProtected.remove(player.getUniqueId());
         plugin.database().addDeath(player.getUniqueId(), player.getName());
+        plugin.database().addLoss(player.getUniqueId(), player.getName());
+        plugin.database().addXp(player.getUniqueId(), player.getName(), 8);
+        plugin.database().recordSurvival(player.getUniqueId(), player.getName(), getGameSeconds(),
+                plugin.difficultyManager().get().name());
+        plugin.cosmeticEffects().playElimination(player);
         if (killer != null && !killer.getUniqueId().equals(player.getUniqueId())) {
             plugin.database().addKill(killer.getUniqueId(), killer.getName());
+            plugin.database().addXp(killer.getUniqueId(), killer.getName(), 12);
             plugin.vaultHook().deposit(killer, plugin.configs().config().getDouble("rewards.kill-money", 5.0));
             plugin.coinsManager().add(killer, plugin.coinsManager().killReward(), "coins.kill");
         }
@@ -1043,6 +1099,19 @@ public final class GameInstance {
             String name = winnerPlayer != null ? winnerPlayer.getName() : "Unknown";
             if (winnerPlayer != null) {
                 plugin.database().addWin(winnerId, name);
+                plugin.database().addXp(winnerId, name, 50);
+                plugin.database().recordSurvival(winnerId, name, getGameSeconds(),
+                        plugin.difficultyManager().get().name());
+                var progress = plugin.database().progress(winnerId, name);
+                progress.unlockAchievement("first_win");
+                if (plugin.database().getStats(winnerId, name).wins() >= 10) {
+                    progress.unlockAchievement("wins_10");
+                }
+                if (plugin.difficultyManager().get() == com.blazeschaos.event.EventDifficultyManager.Difficulty.IMPOSSIBLE) {
+                    progress.unlockAchievement("impossible");
+                }
+                plugin.database().saveProgress(progress);
+                plugin.cosmeticEffects().playVictory(winnerPlayer);
                 plugin.vaultHook().deposit(winnerPlayer,
                         plugin.configs().config().getDouble("rewards.win-money", 100.0));
                 plugin.coinsManager().add(winnerPlayer, plugin.coinsManager().winReward(), "coins.win");

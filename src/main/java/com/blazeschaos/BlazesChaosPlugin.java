@@ -4,7 +4,10 @@ import com.blazeschaos.arena.ArenaManager;
 import com.blazeschaos.coins.CoinsManager;
 import com.blazeschaos.command.BlazeChaosCommand;
 import com.blazeschaos.config.ConfigManager;
+import com.blazeschaos.build.BuildWorldManager;
+import com.blazeschaos.cosmetics.CosmeticEffectManager;
 import com.blazeschaos.cosmetics.CosmeticTrailManager;
+import com.blazeschaos.gui.GuiManager;
 import com.blazeschaos.database.DatabaseManager;
 import com.blazeschaos.event.ChaosEventManager;
 import com.blazeschaos.event.EventDifficultyManager;
@@ -54,6 +57,9 @@ public final class BlazesChaosPlugin extends JavaPlugin {
     private CoinsManager coinsManager;
     private ShopManager shopManager;
     private CosmeticTrailManager cosmeticTrailManager;
+    private CosmeticEffectManager cosmeticEffectManager;
+    private GuiManager guiManager;
+    private BuildWorldManager buildManager;
     private LootManager lootManager;
     private EventDifficultyManager difficultyManager;
     private LootRarityManager lootRarityManager;
@@ -86,6 +92,9 @@ public final class BlazesChaosPlugin extends JavaPlugin {
         this.lootManager = new LootManager(this);
         this.shopManager = new ShopManager(this);
         this.cosmeticTrailManager = new CosmeticTrailManager(this);
+        this.cosmeticEffectManager = new CosmeticEffectManager(this);
+        this.guiManager = new GuiManager(this);
+        this.buildManager = new BuildWorldManager(this);
 
         this.arenaManager = new ArenaManager(this);
         this.eventManager = new ChaosEventManager(this);
@@ -121,6 +130,8 @@ public final class BlazesChaosPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new NpcListener(this), this);
         Bukkit.getPluginManager().registerEvents(npcGui, this);
         Bukkit.getPluginManager().registerEvents(survivalObjectiveGui, this);
+        Bukkit.getPluginManager().registerEvents(guiManager, this);
+        Bukkit.getPluginManager().registerEvents(buildManager, this);
         survivalObjectiveService.register();
 
         animationManager.start();
@@ -278,6 +289,18 @@ public final class BlazesChaosPlugin extends JavaPlugin {
 
     public @NotNull CosmeticTrailManager cosmetics() {
         return cosmeticTrailManager;
+    }
+
+    public @NotNull CosmeticEffectManager cosmeticEffects() {
+        return cosmeticEffectManager;
+    }
+
+    public @NotNull GuiManager guiManager() {
+        return guiManager;
+    }
+
+    public @NotNull BuildWorldManager buildManager() {
+        return buildManager;
     }
 
     public @NotNull LootManager lootManager() {

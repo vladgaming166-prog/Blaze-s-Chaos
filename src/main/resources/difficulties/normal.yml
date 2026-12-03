@@ -1,0 +1,14 @@
+display: "<yellow>Normal</yellow>"
+frequency-multiplier: 1.0
+intensity-multiplier: 1.0
+damage-multiplier: 1.0
+rise-speed-multiplier: 1.0
+meteor-multiplier: 1.0
+lightning-multiplier: 1.0
+mob-multiplier: 1.0
+explosion-multiplier: 1.0
+knockback-multiplier: 1.0
+warning-multiplier: 1.0
+combined-chance: 0.12
+scale-per-minute: 0.035
+grace-seconds: 5

@@ -1,0 +1,75 @@
+id: build-menu
+title: "<green>Build Your Own Map</green>"
+size: 54
+filler:
+  enabled: true
+  material: GREEN_STAINED_GLASS_PANE
+  name: " "
+items:
+  save:
+    slot: 10
+    material: WRITABLE_BOOK
+    name: "<green>Save Map</green>"
+    action: BUILD_SAVE
+  rename:
+    slot: 11
+    material: NAME_TAG
+    name: "<yellow>Rename Map</yellow>"
+    action: BUILD_RENAME
+  delete:
+    slot: 12
+    material: TNT
+    name: "<red>Delete Map</red>"
+    action: BUILD_DELETE
+  edit:
+    slot: 13
+    material: WOODEN_AXE
+    name: "<aqua>Edit / Return to plot</aqua>"
+    action: BUILD_EDIT
+  preview:
+    slot: 14
+    material: SPYGLASS
+    name: "<white>Preview</white>"
+    action: BUILD_PREVIEW
+  validate:
+    slot: 15
+    material: IRON_INGOT
+    name: "<gold>Validate</gold>"
+    action: BUILD_VALIDATE
+  spawn:
+    slot: 19
+    material: COMPASS
+    name: "<aqua>Set Spawn</aqua>"
+    action: BUILD_SET_SPAWN
+  border:
+    slot: 20
+    material: BEACON
+    name: "<yellow>Set WorldBorder</yellow>"
+    action: BUILD_SET_BORDER
+  undo:
+    slot: 21
+    material: ARROW
+    name: "<gray>Undo</gray>"
+    action: BUILD_UNDO
+  redo:
+    slot: 22
+    material: SPECTRAL_ARROW
+    name: "<gray>Redo</gray>"
+    action: BUILD_REDO
+  info:
+    slot: 23
+    material: BOOK
+    name: "<white>Map Info</white>"
+    action: BUILD_INFO
+  publish:
+    slot: 24
+    material: ENDER_EYE
+    name: "<light_purple>Publish into rotation</light_purple>"
+    lore:
+      - "<gray>Requires a passing validation"
+    action: BUILD_PUBLISH
+  close:
+    slot: 49
+    material: BARRIER
+    name: "<red>Close</red>"
+    action: CLOSE

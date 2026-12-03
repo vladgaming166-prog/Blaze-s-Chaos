@@ -1,0 +1,17 @@
+# Extreme Wind
+# Pushes players toward the border.
+enabled: true
+duration: 25
+chance: 8
+cooldown: 80
+start-delay: 0
+warning-seconds: 2
+intensity: 1.0
+speed: 1.0
+display-name: "<gold>Extreme Wind</gold>"
+sound: ENTITY_ENDER_DRAGON_GROWL
+particle: FLAME
+message: "<gray>Chaos event: <white>%event%</white></gray>"
+cleanup: true
+settings:
+  strength: 1.6

@@ -152,6 +152,65 @@ modes:
     SOLO_SURVIVAL:
       min-players: 1
       max-players: 1
+    BUILD_YOUR_OWN_MAP:
+      min-players: 1
+      max-players: 1
+
+# ==================================================
+# BUILD YOUR OWN MAP
+# ==================================================
+build:
+  plot-size: 64
+  plot-gap: 32
+  default-border: 64
+  max-build-y: 120
+  block-limit: 20000
+  starting-tools:
+    - GOLDEN_AXE
+    - STONE
+    - OAK_PLANKS
+    - GLASS
+    - OAK_LOG
+    - COBBLESTONE
+    - WHITE_CONCRETE
+    - GRASS_BLOCK
+  allowed-blocks: []
+  validation:
+    min-blocks: 32
+
+# ==================================================
+# COSMETICS (vanilla particles / sounds only)
+# ==================================================
+cosmetics:
+  enabled: true
+  trails:
+    enabled: true
+    tick-interval: 2
+    particle-amount: 2
+    spacing: 0.35
+    speed: 0.02
+  victory:
+    default: fireworks
+    effects:
+      fireworks:
+        particle: TOTEM_OF_UNDYING
+        sound: UI_TOAST_CHALLENGE_COMPLETE
+        count: 50
+      flames:
+        particle: FLAME
+        sound: ENTITY_PLAYER_LEVELUP
+        count: 40
+  elimination:
+    default: smoke
+    effects:
+      smoke:
+        particle: SMOKE
+        sound: ENTITY_WITHER_SPAWN
+        count: 30
+      soul:
+        particle: SOUL
+        sound: ENTITY_BLAZE_DEATH
+        count: 24
 
 # ==================================================
 # SOLO SURVIVAL
@@ -175,7 +234,7 @@ solo-survival:
       - "<gray>The heart of chaos.</gray>"
       - "<yellow>Obtain this to win Solo Survival.</yellow>"
     custom-model-data: 0
-    itemsadder-id: ""
+    itemsadder-id: "blazeschaos:chaos_shard"
   shard:
     obtain:
       crafting: true

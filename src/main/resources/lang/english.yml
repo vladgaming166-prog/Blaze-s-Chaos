@@ -213,6 +213,11 @@ help:
   - "<yellow>/bc chestlootrarity <rarity></yellow> <gray>- Set chest loot rarity</gray>"
   - "<yellow>/bc enablerandomchestloot</yellow> <gray>- Toggle chest loot</gray>"
   - "<yellow>/bc npc</yellow> <gray>- Premium NPC system</gray>"
+  - "<yellow>/bc menu</yellow> <gray>- Open the vanilla GUI</gray>"
+  - "<yellow>/bc stats</yellow> <gray>- Open statistics</gray>"
+  - "<yellow>/bc cosmetics</yellow> <gray>- Open cosmetics</gray>"
+  - "<yellow>/bc build</yellow> <gray>- Build Your Own Map</gray>"
+  - "<yellow>/bc admin</yellow> <gray>- Admin panel GUI</gray>"
 
 coins:
   balance: "<gold>Coins:</gold> <yellow>%balance%</yellow>"

@@ -1,0 +1,21 @@
+# Lava Flood
+# Covers the entire WorldBorder with lava.
+enabled: true
+duration: 35
+chance: 7
+cooldown: 100
+start-delay: 0
+warning-seconds: 5
+intensity: 1.0
+speed: 1.0
+display-name: "<gold>Lava Flood</gold>"
+sound: ENTITY_ENDER_DRAGON_GROWL
+particle: FLAME
+message: "<gray>Chaos event: <white>%event%</white></gray>"
+cleanup: true
+settings:
+  rise-interval-ticks: 40
+  blocks-per-rise: 1
+  cleanup: true
+  sound: BLOCK_LAVA_POP
+  particle: LAVA

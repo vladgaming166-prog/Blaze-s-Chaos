@@ -1,0 +1,14 @@
+display: "<red>Hardcore</red>"
+frequency-multiplier: 1.7
+intensity-multiplier: 1.8
+damage-multiplier: 1.75
+rise-speed-multiplier: 1.7
+meteor-multiplier: 1.8
+lightning-multiplier: 1.75
+mob-multiplier: 1.7
+explosion-multiplier: 1.8
+knockback-multiplier: 1.55
+warning-multiplier: 0.65
+combined-chance: 0.24
+scale-per-minute: 0.06
+grace-seconds: 3

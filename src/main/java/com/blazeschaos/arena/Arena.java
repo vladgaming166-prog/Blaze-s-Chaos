@@ -41,6 +41,7 @@ public final class Arena {
     private boolean setupComplete;
     private boolean allowMultipleModes;
     private final List<GameModeType> availableModes = new ArrayList<>();
+    private @Nullable String customMapId;
 
     public Arena(@NotNull String name) {
         this.name = name.toLowerCase(Locale.ROOT);
@@ -358,6 +359,18 @@ public final class Arena {
         return true;
     }
 
+    public @Nullable String getCustomMapId() {
+        return customMapId;
+    }
+
+    public void setCustomMapId(@Nullable String customMapId) {
+        this.customMapId = customMapId == null || customMapId.isBlank() ? null : customMapId;
+    }
+
+    public boolean isCustomMap() {
+        return customMapId != null && !customMapId.isBlank();
+    }
+
     public boolean isReady() {
         if (!missingRequirements().isEmpty()) {
             return false;
@@ -397,6 +410,9 @@ public final class Arena {
             modeNames.add(mode.name());
         }
         map.put("available-modes", modeNames);
+        if (customMapId != null && !customMapId.isBlank()) {
+            map.put("custom-map", customMapId);
+        }
         return map;
     }
 
@@ -426,6 +442,7 @@ public final class Arena {
         arena.setEnabled(section.getBoolean("enabled", true));
         arena.setSetupComplete(section.getBoolean("setup-complete", false));
         arena.setAllowMultipleModes(section.getBoolean("allow-multiple-modes", false));
+        arena.setCustomMapId(section.getString("custom-map"));
         List<String> modes = section.getStringList("available-modes");
         if (modes.isEmpty()) {
             arena.setAvailableModes(List.of(GameModeType.SOLO, GameModeType.TEAMS,

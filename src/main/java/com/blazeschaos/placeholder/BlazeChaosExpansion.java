@@ -99,6 +99,11 @@ public final class BlazeChaosExpansion extends PlaceholderExpansion {
             case "games" -> stats(player, s -> String.valueOf(s.games()));
             case "kills" -> stats(player, s -> String.valueOf(s.kills()));
             case "deaths" -> stats(player, s -> String.valueOf(s.deaths()));
+            case "difficulty" -> plugin.difficultyManager().get().name();
+            case "xp" -> player == null ? "0" : String.valueOf(plugin.database().progress(player.getUniqueId(), player.getName()).xp());
+            case "level" -> player == null ? "1" : String.valueOf(plugin.database().progress(player.getUniqueId(), player.getName()).level());
+            case "losses" -> player == null ? "0" : String.valueOf(plugin.database().progress(player.getUniqueId(), player.getName()).losses());
+            case "eliminations" -> stats(player, s -> String.valueOf(s.kills()));
             case "coins", "balance" -> {
                 if (player == null) {
                     yield "0";

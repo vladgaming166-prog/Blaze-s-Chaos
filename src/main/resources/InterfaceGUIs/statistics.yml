@@ -1,0 +1,30 @@
+id: statistics
+title: "<green>Statistics</green>"
+size: 27
+filler:
+  enabled: true
+  material: GRAY_STAINED_GLASS_PANE
+  name: " "
+items:
+  card:
+    slot: 13
+    material: NETHER_STAR
+    name: "<gold>%player%</gold>"
+    lore:
+      - "<gray>Wins: <white>%blazechaos_wins%"
+      - "<gray>Games: <white>%blazechaos_games%"
+      - "<gray>Kills: <white>%blazechaos_kills%"
+      - "<gray>Deaths: <white>%blazechaos_deaths%"
+      - "<gray>XP / Level: <aqua>%blazechaos_xp% <gray>/ <white>%blazechaos_level%"
+      - "<gray>Coins: <gold>%blazechaos_coins%"
+    action: NONE
+  achievements:
+    slot: 15
+    material: GOLDEN_APPLE
+    name: "<gold>Achievements</gold>"
+    action: OPEN_ACHIEVEMENTS
+  back:
+    slot: 22
+    material: ARROW
+    name: "<red>Back</red>"
+    action: BACK

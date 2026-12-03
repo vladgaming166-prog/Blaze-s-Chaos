@@ -13,7 +13,8 @@ public enum GameModeType {
     SOLO,
     TEAMS,
     MEGA,
-    SOLO_SURVIVAL;
+    SOLO_SURVIVAL,
+    BUILD_YOUR_OWN_MAP;
 
     public static @NotNull GameModeType parse(@NotNull String raw) {
         String key = raw.trim().toUpperCase(Locale.ROOT).replace('-', '_');
@@ -21,6 +22,7 @@ public enum GameModeType {
             case "DUOS", "TRIOS", "SQUADS", "TEAM" -> TEAMS;
             case "SOLO_SURVIVAL", "SOLOSURVIVAL", "SURVIVAL" -> SOLO_SURVIVAL;
             case "MEGA", "MEGABATTLE" -> MEGA;
+            case "BUILD_YOUR_OWN_MAP", "BUILD", "BYOM", "BUILD_MAP", "BUILDMAP" -> BUILD_YOUR_OWN_MAP;
             default -> valueOf(key);
         };
     }
@@ -51,6 +53,7 @@ public enum GameModeType {
             case TEAMS -> "Teams";
             case MEGA -> "Mega";
             case SOLO_SURVIVAL -> "Solo Survival";
+            case BUILD_YOUR_OWN_MAP -> "Build Your Own Map";
         };
     }
 
@@ -60,10 +63,15 @@ public enum GameModeType {
             case TEAMS -> "<green>Teams</green>";
             case MEGA -> "<gold>Mega</gold>";
             case SOLO_SURVIVAL -> "<light_purple>Solo Survival</light_purple>";
+            case BUILD_YOUR_OWN_MAP -> "<green>Build Your Own Map</green>";
         };
     }
 
     public boolean isSoloSurvival() {
         return this == SOLO_SURVIVAL;
+    }
+
+    public boolean isBuildMode() {
+        return this == BUILD_YOUR_OWN_MAP;
     }
 }

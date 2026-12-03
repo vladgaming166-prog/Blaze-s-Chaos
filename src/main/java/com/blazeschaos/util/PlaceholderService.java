@@ -114,6 +114,10 @@ public final class PlaceholderService {
                 .replace("%blazeschaos_map%", game == null ? "-" : game.getArena().getDisplayName())
                 .replace("%blazechaos_mode%", game == null ? "Lobby" : game.getMode().display())
                 .replace("%blazeschaos_mode%", game == null ? "Lobby" : game.getMode().display())
+                .replace("%blazechaos_difficulty%", plugin.difficultyManager().get().name())
+                .replace("%blazeschaos_difficulty%", plugin.difficultyManager().get().name())
+                .replace("%blazechaos_kills_game%", game == null ? "0" : String.valueOf(game.aliveCount()))
+                .replace("%blazechaos_eliminations%", game == null ? "0" : String.valueOf(Math.max(0, game.playerCount() - game.aliveCount())))
                 .replace("%blazechaos_state%", game == null ? "Lobby" : game.getState().display())
                 .replace("%blazeschaos_state%", game == null ? "Lobby" : game.getState().display())
                 .replace("%server_online%", String.valueOf(Bukkit.getOnlinePlayers().size()));
@@ -140,6 +144,11 @@ public final class PlaceholderService {
                     .replace("%blazeschaos_coins%", String.valueOf(stats.coins()))
                     .replace("%blazechaos_balance%", String.valueOf(stats.coins()))
                     .replace("%blazeschaos_balance%", String.valueOf(stats.coins()));
+            var progress = plugin.database().progress(player.getUniqueId(), player.getName());
+            text = text
+                    .replace("%blazechaos_xp%", String.valueOf(progress.xp()))
+                    .replace("%blazechaos_level%", String.valueOf(progress.level()))
+                    .replace("%blazechaos_losses%", String.valueOf(progress.losses()));
         } else {
             text = text
                     .replace("%blazechaos_wins%", "0")

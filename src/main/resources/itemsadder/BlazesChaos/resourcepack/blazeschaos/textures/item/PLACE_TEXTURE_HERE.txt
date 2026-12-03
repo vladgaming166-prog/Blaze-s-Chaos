@@ -1,0 +1,7 @@
+Place your custom Chaos Shard PNG here as:
+
+  chaos_shard.png
+
+Recommended size: 16x16 (or 32x32 / 64x64).
+
+Do not use this folder for GUI textures. GUIs stay vanilla.

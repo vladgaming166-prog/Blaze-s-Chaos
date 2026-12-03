@@ -10,8 +10,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -23,6 +25,7 @@ public final class DatabaseManager {
 
     private final BlazesChaosPlugin plugin;
     private final Map<UUID, PlayerStats> cache = new ConcurrentHashMap<>();
+    private final Map<UUID, PlayerProgress> progressCache = new ConcurrentHashMap<>();
     private Connection connection;
 
     public DatabaseManager(@NotNull BlazesChaosPlugin plugin) {
@@ -50,6 +53,20 @@ public final class DatabaseManager {
                             selected TEXT NOT NULL DEFAULT ''
                         )
                         """);
+                statement.executeUpdate("""
+                        CREATE TABLE IF NOT EXISTS player_progress (
+                            uuid TEXT PRIMARY KEY,
+                            name TEXT NOT NULL,
+                            xp INTEGER NOT NULL DEFAULT 0,
+                            level INTEGER NOT NULL DEFAULT 1,
+                            losses INTEGER NOT NULL DEFAULT 0,
+                            survival_seconds INTEGER NOT NULL DEFAULT 0,
+                            events_survived INTEGER NOT NULL DEFAULT 0,
+                            best_record_seconds INTEGER NOT NULL DEFAULT 0,
+                            highest_difficulty TEXT NOT NULL DEFAULT 'NONE',
+                            achievements TEXT NOT NULL DEFAULT ''
+                        )
+                        """);
                 migrate(statement);
             }
         } catch (SQLException exception) {
@@ -73,6 +90,7 @@ public final class DatabaseManager {
 
     public void disconnect() {
         cache.clear();
+        progressCache.clear();
         if (connection == null) {
             return;
         }
@@ -216,6 +234,128 @@ public final class DatabaseManager {
         Set<String> selected = new HashSet<>(stats.selectedCosmetics());
         selected.removeIf(entry -> entry.startsWith(category.toLowerCase() + ":"));
         saveStats(stats.withSelected(selected));
+    }
+
+    public @NotNull PlayerProgress progress(@NotNull UUID uuid, @NotNull String name) {
+        return progressCache.computeIfAbsent(uuid, id -> loadProgress(id, name));
+    }
+
+    private @NotNull PlayerProgress loadProgress(@NotNull UUID uuid, @NotNull String name) {
+        PlayerProgress progress = new PlayerProgress(uuid, name);
+        if (connection == null) {
+            return progress;
+        }
+        try (PreparedStatement select = connection.prepareStatement(
+                "SELECT xp, level, losses, survival_seconds, events_survived, best_record_seconds, highest_difficulty, achievements FROM player_progress WHERE uuid = ?")) {
+            select.setString(1, uuid.toString());
+            try (ResultSet rs = select.executeQuery()) {
+                if (rs.next()) {
+                    progress.setXp(rs.getInt("xp"));
+                    progress.setLevel(Math.max(1, rs.getInt("level")));
+                    progress.setLosses(rs.getInt("losses"));
+                    progress.addSurvivalSeconds(rs.getInt("survival_seconds"));
+                    progress.addEventsSurvived(rs.getInt("events_survived"));
+                    progress.setBestRecordSeconds(rs.getInt("best_record_seconds"));
+                    progress.setHighestDifficulty(rs.getString("highest_difficulty"));
+                    progress.achievements().addAll(parseSet(rs.getString("achievements")));
+                    return progress;
+                }
+            }
+            try (PreparedStatement insert = connection.prepareStatement(
+                    "INSERT INTO player_progress(uuid, name) VALUES (?, ?)")) {
+                insert.setString(1, uuid.toString());
+                insert.setString(2, name);
+                insert.executeUpdate();
+            }
+        } catch (SQLException exception) {
+            plugin.getLogger().log(Level.WARNING, "Failed to load progress for " + uuid, exception);
+        }
+        return progress;
+    }
+
+    public void saveProgress(@NotNull PlayerProgress progress) {
+        progressCache.put(progress.uuid(), progress);
+        if (connection == null) {
+            return;
+        }
+        try (PreparedStatement upsert = connection.prepareStatement("""
+                INSERT INTO player_progress(uuid, name, xp, level, losses, survival_seconds, events_survived, best_record_seconds, highest_difficulty, achievements)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(uuid) DO UPDATE SET
+                    name = excluded.name,
+                    xp = excluded.xp,
+                    level = excluded.level,
+                    losses = excluded.losses,
+                    survival_seconds = excluded.survival_seconds,
+                    events_survived = excluded.events_survived,
+                    best_record_seconds = excluded.best_record_seconds,
+                    highest_difficulty = excluded.highest_difficulty,
+                    achievements = excluded.achievements
+                """)) {
+            upsert.setString(1, progress.uuid().toString());
+            upsert.setString(2, progress.name());
+            upsert.setInt(3, progress.xp());
+            upsert.setInt(4, progress.level());
+            upsert.setInt(5, progress.losses());
+            upsert.setInt(6, progress.survivalSeconds());
+            upsert.setInt(7, progress.eventsSurvived());
+            upsert.setInt(8, progress.bestRecordSeconds());
+            upsert.setString(9, progress.highestDifficulty());
+            upsert.setString(10, joinSet(progress.achievements()));
+            upsert.executeUpdate();
+        } catch (SQLException exception) {
+            plugin.getLogger().log(Level.WARNING, "Failed to save progress for " + progress.uuid(), exception);
+        }
+    }
+
+    public void addLoss(@NotNull UUID uuid, @NotNull String name) {
+        PlayerProgress progress = progress(uuid, name);
+        progress.addLoss();
+        saveProgress(progress);
+    }
+
+    public void addXp(@NotNull UUID uuid, @NotNull String name, int amount) {
+        PlayerProgress progress = progress(uuid, name);
+        progress.addXp(amount);
+        saveProgress(progress);
+    }
+
+    public void recordSurvival(@NotNull UUID uuid, @NotNull String name, int seconds, @NotNull String difficulty) {
+        PlayerProgress progress = progress(uuid, name);
+        progress.setName(name);
+        progress.addSurvivalSeconds(seconds);
+        progress.addEventsSurvived(1);
+        if (rank(difficulty) > rank(progress.highestDifficulty())) {
+            progress.setHighestDifficulty(difficulty);
+        }
+        if (progress.unlockAchievement("first_game")) {
+            // stored with save
+        }
+        if (seconds >= 300) {
+            progress.unlockAchievement("survivor_5m");
+        }
+        saveProgress(progress);
+    }
+
+    public @NotNull List<PlayerStats> leaderboardWins(int limit) {
+        List<PlayerStats> out = new ArrayList<>(cache.values());
+        out.sort((a, b) -> Integer.compare(b.wins(), a.wins()));
+        if (out.size() > limit) {
+            return new ArrayList<>(out.subList(0, limit));
+        }
+        return out;
+    }
+
+    private static int rank(@NotNull String difficulty) {
+        return switch (difficulty.toUpperCase()) {
+            case "EASY" -> 1;
+            case "NORMAL" -> 2;
+            case "HARD" -> 3;
+            case "HARDCORE" -> 4;
+            case "EXTREME" -> 5;
+            case "IMPOSSIBLE" -> 6;
+            default -> 0;
+        };
     }
 
     public boolean isCosmeticSelected(@NotNull UUID uuid, @NotNull String name,

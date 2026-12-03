@@ -49,3 +49,9 @@ permissions:
   blazechaos.npc:
     description: Manage Blaze's Chaos NPCs
     default: op
+  blazechaos.gui:
+    description: Open Blaze's Chaos vanilla GUIs
+    default: true
+  blazechaos.buildmap:
+    description: Use Build Your Own Map
+    default: true

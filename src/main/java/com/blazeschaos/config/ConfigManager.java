@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,6 +36,9 @@ public final class ConfigManager {
     private FileConfiguration permissions;
     private FileConfiguration shop;
     private FileConfiguration loot;
+    private final Map<String, FileConfiguration> difficulties = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, FileConfiguration> interfaceGuis = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, FileConfiguration> eventFiles = new java.util.concurrent.ConcurrentHashMap<>();
     private LanguageManager languageManager;
 
     public ConfigManager(@NotNull BlazesChaosPlugin plugin) {
@@ -58,6 +62,13 @@ public final class ConfigManager {
         shop = loadYaml("shop.yml");
         loot = loadYaml("loot.yml");
         loadYaml("messages.yml");
+        loadDifficultyFiles();
+        loadEventFiles();
+        loadInterfaceGuis();
+        try {
+            plugin.saveResource("itemsadder/README.md", false);
+        } catch (IllegalArgumentException ignored) {
+        }
 
         languageManager = new LanguageManager(plugin);
         languageManager.load();
@@ -88,6 +99,9 @@ public final class ConfigManager {
         permissions = reloadYaml("permissions.yml");
         shop = reloadYaml("shop.yml");
         loot = reloadYaml("loot.yml");
+        loadDifficultyFiles();
+        loadEventFiles();
+        loadInterfaceGuis();
         if (languageManager == null) {
             languageManager = new LanguageManager(plugin);
         }
@@ -350,7 +364,21 @@ public final class ConfigManager {
     private @NotNull FileConfiguration loadYaml(@NotNull String name) {
         File file = new File(plugin.getDataFolder(), name);
         if (!file.exists()) {
-            plugin.saveResource(name, false);
+            File parent = file.getParentFile();
+            if (parent != null && !parent.exists() && !parent.mkdirs()) {
+                plugin.getLogger().warning("Could not create folder for " + name);
+            }
+            try {
+                plugin.saveResource(name, false);
+            } catch (IllegalArgumentException missing) {
+                try {
+                    if (!file.exists() && !file.createNewFile()) {
+                        plugin.getLogger().warning("Could not create " + name);
+                    }
+                } catch (IOException ex) {
+                    plugin.getLogger().log(Level.WARNING, "Could not create " + name, ex);
+                }
+            }
         }
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         if (file.length() > 20 && yaml.getKeys(false).isEmpty()) {
@@ -530,6 +558,96 @@ public final class ConfigManager {
 
     public @NotNull FileConfiguration permissions() {
         return permissions;
+    }
+
+    public @Nullable FileConfiguration difficultyFile(@NotNull String name) {
+        return difficulties.get(name.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    public @Nullable FileConfiguration interfaceGui(@NotNull String name) {
+        return interfaceGuis.get(name.toLowerCase(java.util.Locale.ROOT).replace(".yml", ""));
+    }
+
+    public @Nullable FileConfiguration eventFile(@NotNull String name) {
+        return eventFiles.get(name.toLowerCase(java.util.Locale.ROOT).replace(".yml", ""));
+    }
+
+    public @NotNull Map<String, FileConfiguration> interfaceGuis() {
+        return interfaceGuis;
+    }
+
+    private void loadDifficultyFiles() {
+        difficulties.clear();
+        for (String name : List.of("easy", "normal", "hard", "hardcore", "extreme", "impossible")) {
+            difficulties.put(name, loadYaml("difficulties/" + name + ".yml"));
+        }
+    }
+
+    private void loadEventFiles() {
+        eventFiles.clear();
+        for (String name : List.of(
+                "water-flood", "lava-flood", "meteor-shower", "tnt-rain", "rising-void",
+                "lightning-storm", "ice-age", "earthquake", "random-teleport", "block-decay",
+                "gravity-chaos", "darkness", "toxic-rain", "anvil-rain", "explosive-blocks",
+                "falling-blocks", "firestorm", "random-effects", "low-gravity", "extreme-wind",
+                "sandstorm", "frozen-arena", "disappearing-platforms", "double-chaos",
+                "falling-anvils", "flood", "lava-rising"
+        )) {
+            FileConfiguration file = loadYaml("events/" + name + ".yml");
+            eventFiles.put(name, file);
+            mergeEventFile(name, file);
+        }
+    }
+
+    private void mergeEventFile(@NotNull String id, @NotNull FileConfiguration file) {
+        if (events == null || file.getKeys(false).isEmpty()) {
+            return;
+        }
+        if (file.contains("enabled")) {
+            events.set("enabled-events." + id, file.getBoolean("enabled"));
+        }
+        if (file.contains("duration")) {
+            events.set("duration." + id, file.getInt("duration"));
+        }
+        if (file.contains("chance")) {
+            events.set("chance." + id, file.getInt("chance"));
+        }
+        if (file.contains("cooldown")) {
+            events.set("cooldown." + id, file.getInt("cooldown"));
+        }
+        if (file.contains("start-delay")) {
+            events.set("start-delay." + id, file.getInt("start-delay"));
+        }
+        if (file.contains("display-name")) {
+            events.set("display-names." + id, file.getString("display-name"));
+        }
+        for (String key : file.getKeys(true)) {
+            Object value = file.get(key);
+            if (value instanceof ConfigurationSection) {
+                continue;
+            }
+            events.set("events." + id + "." + key, value);
+        }
+        if (file.isConfigurationSection("settings")) {
+            for (String key : file.getConfigurationSection("settings").getKeys(true)) {
+                Object value = file.get("settings." + key);
+                if (value instanceof ConfigurationSection) {
+                    continue;
+                }
+                events.set("settings." + id + "." + key, value);
+            }
+        }
+    }
+
+    private void loadInterfaceGuis() {
+        interfaceGuis.clear();
+        for (String name : List.of(
+                "main-menu", "game-selector", "difficulty-selector", "map-selector",
+                "settings", "statistics", "cosmetics", "build-menu", "admin-panel",
+                "achievements", "confirmation"
+        )) {
+            interfaceGuis.put(name, loadYaml("InterfaceGUIs/" + name + ".yml"));
+        }
     }
 
     public boolean debug() {

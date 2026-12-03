@@ -1,0 +1,44 @@
+id: difficulty-selector
+title: "<gold>Chaos Difficulty</gold>"
+size: 27
+permission: blazechaos.admin
+filler:
+  enabled: true
+  material: GRAY_STAINED_GLASS_PANE
+  name: " "
+items:
+  easy:
+    slot: 10
+    material: LIME_DYE
+    name: "<green>Easy</green>"
+    lore:
+      - "<gray>Longer warnings, slower floods"
+    action: "SET_DIFFICULTY:EASY"
+  normal:
+    slot: 11
+    material: YELLOW_DYE
+    name: "<yellow>Normal</yellow>"
+    action: "SET_DIFFICULTY:NORMAL"
+  hard:
+    slot: 12
+    material: ORANGE_DYE
+    name: "<gold>Hard</gold>"
+    action: "SET_DIFFICULTY:HARD"
+  extreme:
+    slot: 13
+    material: RED_DYE
+    name: "<red>Extreme</red>"
+    action: "SET_DIFFICULTY:EXTREME"
+  impossible:
+    slot: 14
+    material: NETHERITE_INGOT
+    name: "<gradient:#FF0000:#8B0000>Impossible</gradient>"
+    lore:
+      - "<gray>Fair, but barely"
+      - "<dark_red>Lethal anvils, stacked chaos"
+    action: "SET_DIFFICULTY:IMPOSSIBLE"
+  back:
+    slot: 22
+    material: ARROW
+    name: "<red>Back</red>"
+    action: BACK
