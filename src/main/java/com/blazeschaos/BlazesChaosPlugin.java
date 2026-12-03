@@ -75,6 +75,13 @@ public final class BlazesChaosPlugin extends JavaPlugin {
     private com.blazeschaos.npc.NpcCommandHandler npcCommands;
 
     @Override
+    public void onLoad() {
+        // Softdepend: this runs after ItemsAdder.onLoad and before ItemsAdder.onEnable,
+        // so the shard pack is already in contents/ when ItemsAdder scans it.
+        com.blazeschaos.util.ItemsAdderHook.installContentsPack(this);
+    }
+
+    @Override
     public void onEnable() {
         this.configManager = new ConfigManager(this);
         configManager.loadAll();
@@ -196,6 +203,8 @@ public final class BlazesChaosPlugin extends JavaPlugin {
         cosmeticTrailManager.reload();
         cosmeticTrailManager.start();
         survivalObjectiveService.registerRecipe();
+        com.blazeschaos.util.ItemsAdderHook.installContentsPack(this);
+        com.blazeschaos.util.ItemsAdderHook.diagnoseAndRefresh(this);
         hookPlaceholderAPI();
     }
 

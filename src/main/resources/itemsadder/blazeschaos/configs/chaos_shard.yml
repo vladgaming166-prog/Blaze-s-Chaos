@@ -1,24 +1,11 @@
-# Blaze's Chaos — Chaos Shard
-# Full id: blazeschaos:chaos_shard
-# GUIs are NOT defined here. Blaze's Chaos menus stay vanilla inventories.
 info:
   namespace: blazeschaos
-
 items:
   chaos_shard:
-    enabled: true
-    display_name: "&d&lChaos Shard"
     name: "&d&lChaos Shard"
+    material: AMETHYST_SHARD
     lore:
       - "&7The heart of chaos."
       - "&eObtain this to win Solo Survival."
-    material: AMETHYST_SHARD
-    # ItemsAdder 4.0.13+ / Minecraft 1.21.4+
     graphics:
       texture: item/chaos_shard
-    # ItemsAdder 3.x / mixed-version clients
-    resource:
-      material: AMETHYST_SHARD
-      generate: true
-      textures:
-        - item/chaos_shard

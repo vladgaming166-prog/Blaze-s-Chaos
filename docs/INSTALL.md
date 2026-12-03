@@ -34,11 +34,11 @@ Useful extras: `/bc menu`, `/bc stats`, `/bc cosmetics`, `/bc build`, `/bc admin
 
 ## ItemsAdder Chaos Shard pack
 
-Extract `BlazesChaos-ItemsAdder-Pack.zip` into `plugins/ItemsAdder/contents/` so you have:
+The plugin copies `blazeschaos:chaos_shard` into `plugins/ItemsAdder/contents/blazeschaos/` on startup.
+
+Manual ZIP: extract `BlazesChaos-ItemsAdder-Pack.zip` into `plugins/ItemsAdder/contents/` so you have:
 
 - `plugins/ItemsAdder/contents/blazeschaos/configs/chaos_shard.yml`
 - `plugins/ItemsAdder/contents/blazeschaos/textures/item/chaos_shard.png`
 
-Then run `/iazip` and join with the generated pack. Give `/iaget blazeschaos:chaos_shard` to confirm.
-
-This pack is the shard item only. Do not use it for GUIs.
+Then restart once (or `/iareload` + `/iazip`). Confirm with `/iaget blazeschaos:chaos_shard`.

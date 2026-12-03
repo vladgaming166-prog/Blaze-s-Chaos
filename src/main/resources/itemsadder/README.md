@@ -1,29 +1,24 @@
-# ItemsAdder — Chaos Shard pack
+# ItemsAdder — Chaos Shard only
 
-Blaze's Chaos uses ItemsAdder **only** for the Chaos Shard texture.
+Identifier (must match the plugin exactly): **`blazeschaos:chaos_shard`**
 
-GUIs are vanilla chest inventories. This pack contains no GUI layouts or GUI icons.
-
-## Identifier
-
-`blazeschaos:chaos_shard`
-
-This must match `solo-survival.shard-item.itemsadder-id` in Blaze's Chaos `config.yml`.
+GUIs are vanilla. This pack contains no GUI files.
 
 ## Download
 
 https://github.com/vladgaming166-prog/Blaze-s-Chaos/raw/cursor/blazes-chaos-plugin-0bd3/BlazesChaos-ItemsAdder-Pack.zip
 
-## Install from ZIP
+## Install
+
+The plugin copies this pack into `plugins/ItemsAdder/contents/blazeschaos/` on startup.
+
+Manual install (same result):
 
 1. Extract `BlazesChaos-ItemsAdder-Pack.zip` into `plugins/ItemsAdder/contents/`
-2. You must end up with:
-   `plugins/ItemsAdder/contents/blazeschaos/configs/chaos_shard.yml`
-   `plugins/ItemsAdder/contents/blazeschaos/textures/item/chaos_shard.png`
-3. In-game (op): `/iazip` then `/iareload` (or restart once)
-4. Join with the generated resource pack
-5. Confirm: `/iaget blazeschaos:chaos_shard`
+2. You must have:
+   - `plugins/ItemsAdder/contents/blazeschaos/configs/chaos_shard.yml`
+   - `plugins/ItemsAdder/contents/blazeschaos/textures/item/chaos_shard.png`
+3. Restart once (or `/iareload` then `/iazip`)
+4. `/iaget blazeschaos:chaos_shard`
 
-If the shard is still vanilla, ItemsAdder had not finished loading items. Update to this plugin build — it refreshes the shard when ItemsAdder fires its load event. Then run `/bc reload`.
-
-If ItemsAdder is missing, Blaze's Chaos falls back to a vanilla `AMETHYST_SHARD` and will not crash.
+If the item is missing, the console will log `isInRegistry(blazeschaos:chaos_shard)=false` and the expected file paths.
