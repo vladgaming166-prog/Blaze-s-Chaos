@@ -90,6 +90,13 @@ public final class PlaceholderService {
 
         int winTime = winTimeSeconds();
         String surviveRemaining = resolveSurviveRemaining(game, winTime);
+        String remainingClock = game == null || !game.getState().isActive()
+                ? com.blazeschaos.game.MatchPacing.formatClock(winTime)
+                : com.blazeschaos.game.MatchPacing.formatClock(game.remainingSeconds());
+        String phase = game == null || !game.getState().isActive()
+                ? "-"
+                : com.blazeschaos.game.MatchPacing.phaseDisplay(game.currentPhase());
+        String lives = game == null || player == null ? "-" : String.valueOf(game.livesOf(player.getUniqueId()));
 
         text = text
                 .replace("%blazechaos_online%", String.valueOf(onlinePlaying))
@@ -110,6 +117,14 @@ public final class PlaceholderService {
                 .replace("%blazeschaos_survive_time%", String.valueOf(winTime))
                 .replace("%blazechaos_survive_remaining%", surviveRemaining)
                 .replace("%blazeschaos_survive_remaining%", surviveRemaining)
+                .replace("%blazechaos_remaining%", surviveRemaining)
+                .replace("%blazeschaos_remaining%", remainingClock)
+                .replace("%blazechaos_remaining_clock%", remainingClock)
+                .replace("%blazeschaos_remaining_clock%", remainingClock)
+                .replace("%blazechaos_phase%", phase)
+                .replace("%blazeschaos_phase%", phase)
+                .replace("%blazechaos_lives%", lives)
+                .replace("%blazeschaos_lives%", lives)
                 .replace("%blazechaos_map%", game == null ? "-" : game.getArena().getDisplayName())
                 .replace("%blazeschaos_map%", game == null ? "-" : game.getArena().getDisplayName())
                 .replace("%blazechaos_mode%", game == null ? "Lobby" : game.getMode().display())

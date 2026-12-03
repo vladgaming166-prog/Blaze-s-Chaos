@@ -101,10 +101,7 @@ public class LavaRisingEvent extends ChaosEvent {
     @Override
     public void end(@NotNull GameInstance game) {
         if (settingBool("cleanup", true)) {
-            World world = game.getInstanceWorld();
-            if (world != null) {
-                game.tempBlocks().restoreAll(world);
-            }
+            game.requestTerrainRestore();
         }
         game.blockBatcher().clear();
     }

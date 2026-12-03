@@ -84,6 +84,8 @@ solo-survival:
   victory: "<gradient:#FF4500:#FFD700><bold>VICTORY!</bold></gradient> <gray>Solo Survival complete.</gray>"
   win-time-usage: "<yellow>Usage:</yellow> <white>/bc solosurvivalwintime <seconds></white> <gray>(current: %time%s)</gray>"
   win-time-set: "<green>Solo Survival win time set to <yellow>%time%s</yellow>.</green> <gray>New matches use this value.</gray>"
+  extra-life: "<green>Extra life!</green> <gray>Lives remaining:</gray> <yellow>%lives%</yellow>"
+  last-life: "<red>Last life!</red> <gray>Don't die.</gray>"
 
 troll:
   must-be-in-match: "<red>You must be inside an active Blaze's Chaos match.</red>"
@@ -112,6 +114,11 @@ game:
   sent-to-lobby: "<green>You were sent to the lobby.</green>"
   countdown-cancelled: "<yellow>Countdown cancelled — not enough players.</yellow>"
   no-arenas: "<red>No playable arenas found. Ask an admin to finish setup.</red>"
+  phase: "<gold><bold>%phase%</bold></gold> <gray>phase —</gray> <white>%remaining%</white> <gray>remaining</gray>"
+  care-package: "<green>Care package:</green> <white>food and a short recover.</white>"
+  loot-refill: "<gold>Chests have been restocked.</gold>"
+  match-time-usage: "<yellow>Usage:</yellow> <white>/bc matchtime 15</white> <gray>or</gray> <white>/bc matchtime 20</white> <gray>(current: %time% min)</gray>"
+  match-time-set: "<green>Matches now last <yellow>%time%</yellow> minutes.</green> <gray>Solo Survival win time and deathmatch were updated.</gray>"
 
 event:
   starting: "<gradient:#FF4500:#FFD700><bold>CHAOS EVENT:</bold></gradient> <yellow>%event%</yellow>"
@@ -204,6 +211,7 @@ help:
   - "<yellow>/bc troll <event> <duration></yellow> <gray>- Force a troll event</gray>"
   - "<yellow>/bc troll stop</yellow> <gray>- Cancel troll events</gray>"
   - "<yellow>/bc solosurvivalwintime <seconds></yellow> <gray>- Solo Survival win timer</gray>"
+  - "<yellow>/bc matchtime 15|20</yellow> <gray>- Set match length to 15 or 20 minutes</gray>"
   - "<yellow>/bc reload</yellow> <gray>- Reload configs</gray>"
   - "<yellow>/bc debug</yellow> <gray>- Toggle debug</gray>"
   - "<yellow>/bc shop</yellow> <gray>- Open coin shop</gray>"
@@ -250,8 +258,8 @@ info:
 bossbar:
   waiting: "<yellow>Waiting for players...</yellow>"
   starting: "<green>Starting in %time%s</green>"
-  playing: "<red>Survive the chaos!</red>"
-  event: "<gold>%event%</gold> <gray>| next %next%s</gray>"
+  playing: "<red>Survive the chaos!</red> <gray>|</gray> <white>%remaining%</white>"
+  event: "<gold>%event%</gold> <gray>|</gray> <white>%remaining%</white> <gray>| next %next%s</gray>"
   next-event: "<aqua>Next chaos in %next%s</aqua>"
   deathmatch: "<dark_red>DEATHMATCH</dark_red>"
   spectator: "<gray>Spectating...</gray>"
@@ -260,6 +268,7 @@ bossbar:
 
 actionbar:
   starting: "<gold>Starting in %time%s</gold>"
+  playing: "<gold>%phase%</gold> <gray>|</gray> <white>%remaining%</white> <gray>|</gray> <yellow>%event%</yellow> <gray>| lives</gray> <aqua>%lives%</aqua>"
 
 language:
   changed: "<green>Language set to <yellow>%language%</yellow>.</green>"

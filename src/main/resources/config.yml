@@ -10,9 +10,9 @@ settings:
   max-players: 24
   countdown-seconds: 30
   chaos-interval-seconds: 60
-  deathmatch-after-seconds: 600
+  deathmatch-after-seconds: 1020
   deathmatch-border-size: 50
-  ending-seconds: 10
+  ending-seconds: 12
   spawn-grace-seconds: 5
   death-lobby-delay-seconds: 5
   allow-rejoin: false
@@ -213,14 +213,34 @@ cosmetics:
         count: 24
 
 # ==================================================
+# MATCH LENGTH (15 or 20 minutes)
+# ==================================================
+# /bc matchtime 15   or   /bc matchtime 20
+# Solo Survival survive-to-win uses the same duration.
+# Deathmatch starts in the last 3 minutes so the match can actually last.
+match:
+  duration-minutes: 20
+  deathmatch-last-seconds: 180
+  lives: 3
+  restore-per-tick: 500
+  max-temp-blocks: 40000
+  max-tracked-entities: 80
+  care-package-seconds: 180
+  refill-loot-at-percent: 50
+  phase-announcements: true
+  early-lethal-block: true
+
+# ==================================================
 # SOLO SURVIVAL
 # ==================================================
 # One player. Join → countdown → start → chaos → objective → victory.
 # Never uses Solo last-player-alive / force-start win conditions.
 solo-survival:
   enabled: true
+  # Extra lives so a 15/20 minute run is actually completable.
+  lives: 3
   # Objective 1 — Survive (win only when this timer reaches zero)
-  # /bc solosurvivalwintime <seconds> updates this live.
+  # /bc solosurvivalwintime <seconds> or /bc matchtime 15|20
   win-time-seconds: 1200
   # Legacy alias (read if win-time-seconds is missing)
   survive-seconds: 1200

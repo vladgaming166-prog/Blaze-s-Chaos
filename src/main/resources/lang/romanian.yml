@@ -84,6 +84,8 @@ solo-survival:
   victory: "<gradient:#FF4500:#FFD700><bold>VICTORIE!</bold></gradient> <gray>Solo Survival complet.</gray>"
   win-time-usage: "<yellow>Utilizare:</yellow> <white>/bc solosurvivalwintime <secunde></white> <gray>(actual: %time%s)</gray>"
   win-time-set: "<green>Timpul de victorie Solo Survival setat la <yellow>%time%s</yellow>.</green>"
+  extra-life: "<green>Viață extra!</green> <gray>Vieți rămase:</gray> <yellow>%lives%</yellow>"
+  last-life: "<red>Ultima viață!</red> <gray>Nu muri.</gray>"
 
 troll:
   must-be-in-match: "<red>Trebuie să fii într-un meci activ Blaze's Chaos.</red>"
@@ -112,6 +114,11 @@ game:
   sent-to-lobby: "<green>Ai fost trimis în lobby.</green>"
   countdown-cancelled: "<yellow>Countdown anulat — nu sunt destui jucători.</yellow>"
   no-arenas: "<red>Nu există arene jucabile. Cere unui admin să termine setup-ul.</red>"
+  phase: "<gold><bold>%phase%</bold></gold> <gray>— mai rămân</gray> <white>%remaining%</white>"
+  care-package: "<green>Pachet de ajutor:</green> <white>mâncare și recuperare scurtă.</white>"
+  loot-refill: "<gold>Cuferele au fost reumplute.</gold>"
+  match-time-usage: "<yellow>Utilizare:</yellow> <white>/bc matchtime 15</white> <gray>sau</gray> <white>/bc matchtime 20</white> <gray>(actual: %time% min)</gray>"
+  match-time-set: "<green>Meciurile durează acum <yellow>%time%</yellow> minute.</green>"
 
 event:
   starting: "<gradient:#FF4500:#FFD700><bold>EVENIMENT HAOS:</bold></gradient> <yellow>%event%</yellow>"
@@ -202,6 +209,7 @@ help:
   - "<yellow>/bc troll <event> <durată></yellow> <gray>- Forțează un eveniment troll</gray>"
   - "<yellow>/bc troll stop</yellow> <gray>- Anulează evenimentele troll</gray>"
   - "<yellow>/bc solosurvivalwintime <secunde></yellow> <gray>- Timer victorie Solo Survival</gray>"
+  - "<yellow>/bc matchtime 15|20</yellow> <gray>- Durata meciului 15 sau 20 de minute</gray>"
   - "<yellow>/bc reload</yellow> <gray>- Reîncarcă configurile</gray>"
   - "<yellow>/bc debug</yellow> <gray>- Comută debug</gray>"
   - "<yellow>/bc shop</yellow> <gray>- Deschide shop-ul</gray>"
@@ -243,8 +251,8 @@ info:
 bossbar:
   waiting: "<yellow>Se așteaptă jucători...</yellow>"
   starting: "<green>Începe în %time%s</green>"
-  playing: "<red>Supraviețuiește haosului!</red>"
-  event: "<gold>%event%</gold> <gray>| următorul %next%s</gray>"
+  playing: "<red>Supraviețuiește haosului!</red> <gray>|</gray> <white>%remaining%</white>"
+  event: "<gold>%event%</gold> <gray>|</gray> <white>%remaining%</white> <gray>| următorul %next%s</gray>"
   next-event: "<aqua>Următorul haos în %next%s</aqua>"
   deathmatch: "<dark_red>DEATHMATCH</dark_red>"
   spectator: "<gray>Spectare...</gray>"
@@ -253,6 +261,7 @@ bossbar:
 
 actionbar:
   starting: "<gold>Începe în %time%s</gold>"
+  playing: "<gold>%phase%</gold> <gray>|</gray> <white>%remaining%</white> <gray>|</gray> <yellow>%event%</yellow> <gray>| vieți</gray> <aqua>%lives%</aqua>"
 
 language:
   changed: "<green>Limba setată pe <yellow>%language%</yellow>.</green>"

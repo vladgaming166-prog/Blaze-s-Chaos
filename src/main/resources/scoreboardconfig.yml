@@ -59,11 +59,12 @@ playing:
   lines:
     - ""
     - "<white>Mode </white><aqua>%blazechaos_mode%</aqua>"
-    - "<white>Difficulty </white><gold>%blazechaos_difficulty%</gold>"
+    - "<white>Phase </white><gold>%blazechaos_phase%</gold>"
+    - "<white>Left </white><green>%blazechaos_remaining_clock%</green>"
+    - "<white>Lives </white><aqua>%blazechaos_lives%</aqua>"
     - "<white>Alive </white><red>%blazechaos_alive%</red>"
     - "<white>Event </white><yellow>%blazechaos_event%</yellow>"
     - "<white>Next </white><aqua>%blazechaos_next_event%s</aqua>"
-    - "<white>Time </white><white>%blazechaos_time%s</white>"
     - "<white>Map </white><aqua>%blazechaos_map%</aqua>"
     - ""
 

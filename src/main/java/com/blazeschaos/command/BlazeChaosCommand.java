@@ -61,6 +61,7 @@ public final class BlazeChaosCommand implements CommandExecutor, TabCompleter {
             case "enablemultimodesforsinglemap" -> handleEnableMultiModes(sender, args);
             case "setvictoryaltar" -> handleSetVictoryAltar(sender, args);
             case "solosurvivalwintime", "survivalwintime", "wintime" -> handleSoloSurvivalWinTime(sender, args);
+            case "matchtime", "gametime", "matchlength" -> handleMatchTime(sender, args);
             case "troll" -> handleTroll(sender, args);
             case "npc" -> plugin.npcCommands().handle(sender, args);
             case "menu", "gui" -> handleMenu(sender);
@@ -101,6 +102,35 @@ public final class BlazeChaosCommand implements CommandExecutor, TabCompleter {
         plugin.survivalObjective().setWinTimeSeconds(seconds);
         plugin.reloadPlugin();
         plugin.lang().send(sender, "solo-survival.win-time-set", Map.of("time", String.valueOf(seconds)));
+    }
+
+    private void handleMatchTime(@NotNull CommandSender sender, @NotNull String[] args) {
+        if (!sender.hasPermission("blazechaos.admin")) {
+            plugin.lang().send(sender, "general.no-permission");
+            return;
+        }
+        if (args.length < 2) {
+            plugin.lang().send(sender, "game.match-time-usage", Map.of(
+                    "time", String.valueOf(com.blazeschaos.game.MatchPacing.durationMinutes(plugin))
+            ));
+            return;
+        }
+        int minutes;
+        try {
+            minutes = Integer.parseInt(args[1]);
+        } catch (NumberFormatException ex) {
+            plugin.lang().send(sender, "general.invalid-number");
+            return;
+        }
+        if (minutes != 15 && minutes != 20) {
+            plugin.lang().send(sender, "game.match-time-usage", Map.of(
+                    "time", String.valueOf(com.blazeschaos.game.MatchPacing.durationMinutes(plugin))
+            ));
+            return;
+        }
+        com.blazeschaos.game.MatchPacing.setDurationMinutes(plugin, minutes);
+        plugin.reloadPlugin();
+        plugin.lang().send(sender, "game.match-time-set", Map.of("time", String.valueOf(minutes)));
     }
 
     private void handleTroll(@NotNull CommandSender sender, @NotNull String[] args) {
@@ -626,7 +656,7 @@ public final class BlazeChaosCommand implements CommandExecutor, TabCompleter {
                     "coins", "balance", "shop", "language", "enablerandomchestloot",
                     "eventsdifficulty", "chestlootrarity", "npc",
                     "enablemultimodesforsinglemap", "setvictoryaltar",
-                    "solosurvivalwintime", "troll",
+                    "solosurvivalwintime", "matchtime", "troll",
                     "menu", "gui", "admin", "build", "stats", "cosmetics"
             ));
         }
@@ -649,7 +679,10 @@ public final class BlazeChaosCommand implements CommandExecutor, TabCompleter {
                 return filter(args[1], Arrays.asList("common", "uncommon", "normal", "mythic", "legendary", "extreme"));
             }
             if (sub.equals("solosurvivalwintime") || sub.equals("survivalwintime") || sub.equals("wintime")) {
-                return filter(args[1], Arrays.asList("300", "600", "900", "1200", "1800"));
+                return filter(args[1], Arrays.asList("900", "1200"));
+            }
+            if (sub.equals("matchtime") || sub.equals("gametime") || sub.equals("matchlength")) {
+                return filter(args[1], Arrays.asList("15", "20"));
             }
             if (sub.equals("troll")) {
                 return filter(args[1], trollEventSuggestions());

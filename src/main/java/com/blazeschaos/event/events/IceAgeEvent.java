@@ -26,7 +26,7 @@ public final class IceAgeEvent extends ChaosEvent {
                 for (int z = -4; z <= 4; z++) {
                     Block block = below.getRelative(x, 0, z);
                     if (block.getType().isSolid()) {
-                        block.setType(Material.PACKED_ICE, false);
+                        game.tempBlocks().set(block, Material.PACKED_ICE);
                     }
                     Block surface = below.getRelative(x, 1, z);
                     if (surface.getType().isAir()) {
@@ -45,7 +45,7 @@ public final class IceAgeEvent extends ChaosEvent {
         for (Player player : game.getAlivePlayers()) {
             Block below = player.getLocation().subtract(0, 1, 0).getBlock();
             if (below.getType().isSolid() && below.getType() != Material.PACKED_ICE) {
-                below.setType(Material.ICE, false);
+                game.tempBlocks().set(below, Material.ICE);
             }
         }
     }
@@ -55,5 +55,6 @@ public final class IceAgeEvent extends ChaosEvent {
         for (Player player : game.getAlivePlayers()) {
             player.removePotionEffect(PotionEffectType.SLOWNESS);
         }
+        game.requestTerrainRestore();
     }
 }

@@ -59,8 +59,8 @@ public final class DisappearingPlatformsEvent extends ChaosEvent {
 
     @Override
     public void end(@NotNull GameInstance game) {
-        if (settingBool("cleanup", true) && game.getInstanceWorld() != null) {
-            game.tempBlocks().restoreAll(game.getInstanceWorld());
+        if (settingBool("cleanup", true)) {
+            game.requestTerrainRestore();
         }
     }
 }

@@ -30,7 +30,9 @@ plugins/BlazesChaos/
 
 `/bc`, `/bchaos`, `/blazechaos`
 
-Useful extras: `/bc menu`, `/bc stats`, `/bc cosmetics`, `/bc build`, `/bc admin`, `/bc eventsdifficulty <easy|normal|hard|hardcore|extreme|impossible>`.
+Useful extras: `/bc menu`, `/bc stats`, `/bc cosmetics`, `/bc build`, `/bc admin`, `/bc eventsdifficulty <easy|normal|hard|hardcore|extreme|impossible>`, `/bc matchtime 15|20`.
+
+Matches last **20 minutes** by default (`/bc matchtime 15` for 15). Solo Survival uses extra lives so a full run is completable. Lethal chaos is gated until later phases; deathmatch starts in the last 3 minutes.
 
 ## ItemsAdder Chaos Shard pack
 

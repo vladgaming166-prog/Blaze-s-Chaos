@@ -23,6 +23,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
@@ -54,6 +55,7 @@ public final class GameInstance {
     private final Map<UUID, ItemStack[]> inventoryBackup = new ConcurrentHashMap<>();
     private final Map<UUID, BossBar> bossBars = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> joinTicks = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> livesRemaining = new ConcurrentHashMap<>();
     private final TemporaryBlockStore tempBlocks = new TemporaryBlockStore();
     private final BlockBatcher blockBatcher = new BlockBatcher();
 
@@ -69,6 +71,9 @@ public final class GameInstance {
     private boolean survivalVictoryAuthorized;
     /** When true, the normal chaos interval scheduler is paused (troll events active). */
     private boolean chaosSchedulerPaused;
+    private boolean restoringTerrain;
+    private boolean lootRefilled;
+    private MatchPacing.Phase lastAnnouncedPhase = MatchPacing.Phase.EARLY;
     private @Nullable BukkitTask task;
     private @Nullable UUID winner;
 
@@ -224,6 +229,24 @@ public final class GameInstance {
         return gameTicks / 20;
     }
 
+    public int matchDurationSeconds() {
+        return mode.isSoloSurvival()
+                ? MatchPacing.surviveSeconds(plugin)
+                : MatchPacing.durationSeconds(plugin);
+    }
+
+    public int remainingSeconds() {
+        return Math.max(0, matchDurationSeconds() - getGameSeconds());
+    }
+
+    public @NotNull MatchPacing.Phase currentPhase() {
+        return MatchPacing.phase(getGameSeconds(), matchDurationSeconds());
+    }
+
+    public int livesOf(@NotNull UUID uuid) {
+        return livesRemaining.getOrDefault(uuid, mode.isSoloSurvival() ? MatchPacing.lives(plugin) : 1);
+    }
+
     public int getChaosTicksRemaining() {
         return chaosTicksRemaining;
     }
@@ -241,9 +264,9 @@ public final class GameInstance {
     }
 
     public void resetChaosTimer() {
-        int interval = plugin.configs().events().getInt("interval-seconds",
-                plugin.configs().config().getInt("settings.chaos-interval-seconds", 60));
-        this.chaosTicksRemaining = Math.max(5, interval) * 20;
+        int interval = plugin.eventManager().intervalSeconds();
+        double phaseMul = MatchPacing.intervalMultiplier(currentPhase());
+        this.chaosTicksRemaining = Math.max(5, (int) Math.round(interval * phaseMul)) * 20;
     }
 
     public boolean isFull() {
@@ -301,16 +324,47 @@ public final class GameInstance {
     }
 
     public void trackEntity(@NotNull Entity entity) {
+        pruneTrackedEntities();
+        int max = MatchPacing.maxTrackedEntities(plugin);
+        while (trackedEntities.size() >= max) {
+            Entity oldest = trackedEntities.removeFirst();
+            if (oldest != null && oldest.isValid()) {
+                oldest.remove();
+            }
+        }
         trackedEntities.add(entity);
     }
 
+    public void pruneTrackedEntities() {
+        trackedEntities.removeIf(entity -> entity == null || !entity.isValid());
+    }
+
+    /**
+     * Event-end cleanup: drop dead entities and enforce the living cap.
+     * Does not wipe another event's mobs.
+     */
     public void clearTrackedEntities() {
+        pruneTrackedEntities();
+        int max = MatchPacing.maxTrackedEntities(plugin);
+        while (trackedEntities.size() > max) {
+            Entity oldest = trackedEntities.removeFirst();
+            if (oldest != null && oldest.isValid()) {
+                oldest.remove();
+            }
+        }
+    }
+
+    public void wipeTrackedEntities() {
         for (Entity entity : new ArrayList<>(trackedEntities)) {
             if (entity != null && entity.isValid()) {
                 entity.remove();
             }
         }
         trackedEntities.clear();
+    }
+
+    public void requestTerrainRestore() {
+        restoringTerrain = true;
     }
 
     public void scheduleMeteorExplosion(@NotNull Location location, float power) {
@@ -401,6 +455,7 @@ public final class GameInstance {
         spectators.remove(uuid);
         graceProtected.remove(uuid);
         joinTicks.remove(uuid);
+        livesRemaining.remove(uuid);
         hideBossBar(player);
         plugin.gameManager().untrack(player);
 
@@ -599,6 +654,14 @@ public final class GameInstance {
             plugin.lootManager().fillInstanceChests(this);
         }
         chaosShardSpawned = false;
+        lootRefilled = false;
+        restoringTerrain = false;
+        lastAnnouncedPhase = MatchPacing.Phase.EARLY;
+        livesRemaining.clear();
+        int startingLives = mode.isSoloSurvival() ? MatchPacing.lives(plugin) : 1;
+        for (UUID uuid : players) {
+            livesRemaining.put(uuid, startingLives);
+        }
         plugin.passiveAnimals().onMatchStart(this);
         Location spawn = spawnLocation();
         for (Player player : getPlayers()) {
@@ -618,6 +681,10 @@ public final class GameInstance {
                 } else {
                     plugin.lang().send(player, "solo-survival.objective-shard");
                 }
+                if (startingLives > 1) {
+                    plugin.lang().send(player, "solo-survival.extra-life",
+                            Map.of("lives", String.valueOf(startingLives)));
+                }
             }
             String subtitle = "<gray>Survive the chaos</gray>";
             if (mode.isSoloSurvival()) {
@@ -632,7 +699,9 @@ public final class GameInstance {
             ));
             player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.2f);
             plugin.database().addGame(player.getUniqueId(), player.getName());
-            showBossBar(player, plugin.lang().raw("bossbar.playing"), BossBar.Color.RED);
+            showBossBar(player, plugin.lang().raw("bossbar.playing", Map.of(
+                    "remaining", MatchPacing.formatClock(matchDurationSeconds())
+            )), BossBar.Color.RED);
         }
         ensureTask();
     }
@@ -716,14 +785,15 @@ public final class GameInstance {
             checkDeathHeight();
         }
 
+        tickMatchPacing();
         tickChaosEngine();
 
-        int deathmatchAfter = arena.getDeathmatchAfterSeconds();
+        int deathmatchAfter = MatchPacing.deathmatchAfterSeconds(plugin);
         if (state != GameState.DEATHMATCH && getGameSeconds() >= deathmatchAfter) {
             beginDeathmatch();
         }
 
-        // Solo Survival — SURVIVE timer win (configurable win-time-seconds)
+        // Solo Survival — SURVIVE timer win (15/20 minute match clock)
         if (mode.isSoloSurvival() && survivalObjective == SurvivalObjective.SURVIVE && !alive.isEmpty()) {
             int seconds = plugin.survivalObjective().winTimeSeconds();
             if (getGameSeconds() >= Math.max(1, seconds)) {
@@ -755,6 +825,93 @@ public final class GameInstance {
         }
 
         checkWinCondition();
+    }
+
+    private void tickMatchPacing() {
+        if (gameTicks % 40 == 0) {
+            pruneTrackedEntities();
+        }
+        tickTerrainRestore();
+        MatchPacing.Phase phase = currentPhase();
+        if (phase != lastAnnouncedPhase && MatchPacing.phaseAnnouncements(plugin)) {
+            lastAnnouncedPhase = phase;
+            for (Player player : getPlayers()) {
+                plugin.lang().send(player, "game.phase", Map.of(
+                        "phase", MatchPacing.phaseDisplay(phase),
+                        "remaining", MatchPacing.formatClock(remainingSeconds())
+                ));
+                player.showTitle(Title.title(
+                        ColorUtil.parse("<gold><bold>" + MatchPacing.phaseDisplay(phase).toUpperCase() + "</bold></gold>"),
+                        ColorUtil.parse("<white>" + MatchPacing.formatClock(remainingSeconds()) + " remaining</white>"),
+                        Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(2), Duration.ofMillis(400))
+                ));
+            }
+        }
+        if (gameTicks % 20 == 0) {
+            String eventName = getActiveEvent() == null ? "—" : ColorUtil.strip(
+                    plugin.configs().events().getString("display-names." + getActiveEvent().getId(),
+                            getActiveEvent().getDefaultDisplayName()));
+            for (Player player : getAlivePlayers()) {
+                player.sendActionBar(ColorUtil.parse(plugin.placeholders().apply(player, this,
+                        plugin.lang().raw("actionbar.playing", Map.of(
+                                "phase", MatchPacing.phaseDisplay(phase),
+                                "remaining", MatchPacing.formatClock(remainingSeconds()),
+                                "event", eventName,
+                                "lives", String.valueOf(livesOf(player.getUniqueId()))
+                        )))));
+            }
+        }
+        int careEvery = MatchPacing.carePackageSeconds(plugin);
+        if (careEvery > 0 && gameTicks > 0 && gameTicks % (careEvery * 20) == 0) {
+            for (Player player : getAlivePlayers()) {
+                player.setFoodLevel(20);
+                player.setSaturation(8f);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 80, 0, false, false, true));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 120, 0, false, false, true));
+                plugin.lang().send(player, "game.care-package");
+            }
+        }
+        int refillAt = MatchPacing.refillLootPercent(plugin);
+        if (!lootRefilled && refillAt > 0 && matchDurationSeconds() > 0
+                && getGameSeconds() * 100 / matchDurationSeconds() >= refillAt) {
+            lootRefilled = true;
+            if (plugin.lootManager().isEnabled() || mode.isSoloSurvival()) {
+                plugin.lootManager().fillInstanceChests(this);
+                for (Player player : getPlayers()) {
+                    plugin.lang().send(player, "game.loot-refill");
+                }
+            }
+        }
+        if (tempBlocks.size() > MatchPacing.maxTempBlocks(plugin)) {
+            restoringTerrain = true;
+        }
+    }
+
+    private void tickTerrainRestore() {
+        if (!restoringTerrain) {
+            return;
+        }
+        if (hasTerrainEvents()) {
+            return;
+        }
+        World world = getInstanceWorld();
+        if (world == null) {
+            restoringTerrain = false;
+            return;
+        }
+        int left = tempBlocks.restoreBatch(world, MatchPacing.restorePerTick(plugin));
+        if (left <= 0) {
+            restoringTerrain = false;
+        }
+    }
+
+    private boolean hasTerrainEvents() {
+        for (ActiveChaos active : activeEvents) {
+            if (MatchPacing.isTerrainEvent(active.event().getId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void tickChaosEngine() {
@@ -831,7 +988,7 @@ public final class GameInstance {
             }
         }
         while (started < toStart && activeEvents.size() < maxConcurrent) {
-            ChaosEvent next = plugin.eventManager().pickRandom(exclude);
+            ChaosEvent next = plugin.eventManager().pickRandom(exclude, this);
             if (next == null) {
                 break;
             }
@@ -943,12 +1100,12 @@ public final class GameInstance {
         activeEvents.clear();
         chaosSchedulerPaused = false;
         blockBatcher.flush();
+        restoringTerrain = true;
         World world = getInstanceWorld();
         if (world != null) {
-            tempBlocks.restoreAll(world);
+            tempBlocks.restoreBatch(world, MatchPacing.restorePerTick(plugin) * 4);
         }
         blockBatcher.clear();
-        tempBlocks.clear();
     }
 
     private void beginDeathmatch() {
@@ -984,7 +1141,48 @@ public final class GameInstance {
         }
     }
 
+    private boolean trySurvivalRespawn(@NotNull Player player) {
+        if (!mode.isSoloSurvival() || !state.isActive() || !alive.contains(player.getUniqueId())) {
+            return false;
+        }
+        int lives = livesOf(player.getUniqueId());
+        if (lives <= 1) {
+            livesRemaining.put(player.getUniqueId(), 0);
+            return false;
+        }
+        int remaining = lives - 1;
+        livesRemaining.put(player.getUniqueId(), remaining);
+        Location spawn = spawnLocation();
+        if (spawn != null) {
+            safeTeleport(player, findSafeScatter(spawn));
+        }
+        resetPlayerVitals(player);
+        player.setGameMode(GameMode.SURVIVAL);
+        player.setFallDistance(0f);
+        player.setFireTicks(0);
+        graceProtected.add(player.getUniqueId());
+        graceTicksRemaining = Math.max(graceTicksRemaining,
+                plugin.configs().config().getInt("settings.spawn-grace-seconds", 5) * 20);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 100, 4, false, false, true));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 60, 1, false, false, true));
+        if (remaining <= 1) {
+            plugin.lang().send(player, "solo-survival.last-life");
+        } else {
+            plugin.lang().send(player, "solo-survival.extra-life", Map.of("lives", String.valueOf(remaining)));
+        }
+        player.showTitle(Title.title(
+                ColorUtil.parse("<green><bold>RESPAWN</bold></green>"),
+                ColorUtil.parse("<gray>Lives left: <white>" + remaining + "</white></gray>"),
+                Title.Times.times(Duration.ofMillis(150), Duration.ofSeconds(2), Duration.ofMillis(300))
+        ));
+        player.playSound(player.getLocation(), Sound.ITEM_TOTEM_USE, 0.7f, 1.2f);
+        return true;
+    }
+
     public void eliminate(@NotNull Player player, @Nullable Player killer) {
+        if (trySurvivalRespawn(player)) {
+            return;
+        }
         if (!alive.remove(player.getUniqueId())) {
             return;
         }
@@ -1084,7 +1282,7 @@ public final class GameInstance {
         }
         survivalVictoryAuthorized = false;
         endAllChaosEvents();
-        clearTrackedEntities();
+        wipeTrackedEntities();
         plugin.passiveAnimals().clearForGame(this);
         World world = getInstanceWorld();
         if (world != null) {
@@ -1139,7 +1337,14 @@ public final class GameInstance {
     }
 
     private void tickEnding() {
+        World world = getInstanceWorld();
+        if (world != null && tempBlocks.size() > 0) {
+            tempBlocks.restoreBatch(world, MatchPacing.restorePerTick(plugin) * 2);
+        }
         endingTicks--;
+        if (endingTicks <= 0 && world != null && tempBlocks.size() > 0 && endingTicks > -200) {
+            return;
+        }
         if (endingTicks > 0) {
             return;
         }
@@ -1154,7 +1359,7 @@ public final class GameInstance {
         inventoryBackup.clear();
         graceProtected.clear();
         joinTicks.clear();
-        World world = getInstanceWorld();
+        livesRemaining.clear();
         if (world != null) {
             world.getWorldBorder().reset();
         }
@@ -1218,17 +1423,23 @@ public final class GameInstance {
             progress = Math.max(0.05f, countdown / (float) Math.max(1, arena.getCountdownSeconds()));
         } else if (state.isActive()) {
             ChaosEvent event = getActiveEvent();
-            if (event != null) {
+            String remaining = MatchPacing.formatClock(remainingSeconds());
+            if (state == GameState.DEATHMATCH) {
+                text = plugin.lang().raw("bossbar.deathmatch");
+                progress = Math.max(0.05f, remainingSeconds() / (float) Math.max(1, matchDurationSeconds()));
+            } else if (event != null) {
                 String display = ColorUtil.strip(plugin.configs().events().getString(
                         "display-names." + event.getId(), event.getDefaultDisplayName()));
                 text = plugin.lang().raw("bossbar.event", Map.of(
                         "event", display,
-                        "next", String.valueOf(getNextEventSeconds())
+                        "next", String.valueOf(getNextEventSeconds()),
+                        "remaining", remaining
                 ));
+                progress = Math.max(0.05f, remainingSeconds() / (float) Math.max(1, matchDurationSeconds()));
             } else {
-                text = plugin.lang().raw("bossbar.next-event", Map.of("next", String.valueOf(getNextEventSeconds())));
+                text = plugin.lang().raw("bossbar.playing", Map.of("remaining", remaining));
+                progress = Math.max(0.05f, remainingSeconds() / (float) Math.max(1, matchDurationSeconds()));
             }
-            progress = Math.max(0.05f, chaosTicksRemaining / (float) Math.max(1, plugin.eventManager().intervalSeconds() * 20));
         } else {
             return;
         }
@@ -1249,7 +1460,7 @@ public final class GameInstance {
             task = null;
         }
         endAllChaosEvents();
-        clearTrackedEntities();
+        wipeTrackedEntities();
         plugin.passiveAnimals().clearForGame(this);
         World world = getInstanceWorld();
         if (world != null) {

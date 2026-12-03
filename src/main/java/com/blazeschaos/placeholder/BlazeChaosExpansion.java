@@ -82,16 +82,20 @@ public final class BlazeChaosExpansion extends PlaceholderExpansion {
                     ? "0"
                     : String.valueOf(game.getCountdownSecondsLeft());
             case "win_time", "survive_time" -> String.valueOf(plugin.survivalObjective().winTimeSeconds());
-            case "survive_remaining" -> {
+            case "survive_remaining", "remaining" -> {
                 int win = plugin.survivalObjective().winTimeSeconds();
-                if (game == null || !game.getMode().isSoloSurvival() || !game.getState().isActive()) {
+                if (game == null || !game.getState().isActive()) {
                     yield String.valueOf(win);
                 }
-                if (game.getSurvivalObjective() != com.blazeschaos.game.SurvivalObjective.SURVIVE) {
-                    yield "-";
-                }
-                yield String.valueOf(Math.max(0, win - game.getGameSeconds()));
+                yield String.valueOf(game.remainingSeconds());
             }
+            case "remaining_clock" -> game == null || !game.getState().isActive()
+                    ? com.blazeschaos.game.MatchPacing.formatClock(plugin.survivalObjective().winTimeSeconds())
+                    : com.blazeschaos.game.MatchPacing.formatClock(game.remainingSeconds());
+            case "phase" -> game == null || !game.getState().isActive()
+                    ? "-"
+                    : com.blazeschaos.game.MatchPacing.phaseDisplay(game.currentPhase());
+            case "lives" -> game == null || player == null ? "-" : String.valueOf(game.livesOf(player.getUniqueId()));
             case "map" -> game == null ? "-" : game.getArena().getDisplayName();
             case "mode" -> game == null ? "Lobby" : game.getMode().display();
             case "state" -> game == null ? "Lobby" : game.getState().display();

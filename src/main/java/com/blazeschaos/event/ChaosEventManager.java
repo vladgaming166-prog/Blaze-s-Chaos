@@ -66,6 +66,7 @@ import com.blazeschaos.event.events.WaterTornadoEvent;
 import com.blazeschaos.event.events.WitherCurseEvent;
 import com.blazeschaos.event.events.ZombieApocalypseEvent;
 import com.blazeschaos.game.GameInstance;
+import com.blazeschaos.game.MatchPacing;
 import com.blazeschaos.util.ColorUtil;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Sound;
@@ -201,16 +202,21 @@ public final class ChaosEventManager {
     }
 
     public @Nullable ChaosEvent pickRandom(@Nullable ChaosEvent exclude) {
-        return pickRandom(exclude == null ? List.of() : List.of(exclude));
+        return pickRandom(exclude == null ? List.of() : List.of(exclude), null);
     }
 
     public @Nullable ChaosEvent pickRandom(@Nullable Collection<ChaosEvent> exclude) {
+        return pickRandom(exclude, null);
+    }
+
+    public @Nullable ChaosEvent pickRandom(@Nullable Collection<ChaosEvent> exclude, @Nullable GameInstance game) {
         Set<String> excluded = new HashSet<>();
         if (exclude != null) {
             for (ChaosEvent event : exclude) {
                 excluded.add(event.getId());
             }
         }
+        MatchPacing.Phase phase = game == null ? MatchPacing.Phase.LATE : game.currentPhase();
         List<ChaosEvent> pool = new ArrayList<>();
         int totalWeight = 0;
         for (ChaosEvent event : events.values()) {
@@ -220,6 +226,9 @@ public final class ChaosEventManager {
             if (excluded.contains(event.getId())) {
                 continue;
             }
+            if (game != null && MatchPacing.shouldBlockEvent(plugin, event.getId(), phase)) {
+                continue;
+            }
             pool.add(event);
             totalWeight += event.getChance();
         }
@@ -227,7 +236,8 @@ public final class ChaosEventManager {
             pool.clear();
             totalWeight = 0;
             for (ChaosEvent event : events.values()) {
-                if (event.isEnabled() && event.getChance() > 0 && !excluded.contains(event.getId())) {
+                if (event.isEnabled() && event.getChance() > 0 && !excluded.contains(event.getId())
+                        && (game == null || !MatchPacing.shouldBlockEvent(plugin, event.getId(), phase))) {
                     pool.add(event);
                     totalWeight += event.getChance();
                 }

@@ -75,6 +75,8 @@ public final class SurvivalObjectiveService implements Listener {
         int value = Math.max(1, seconds);
         plugin.getConfig().set("solo-survival.win-time-seconds", value);
         plugin.getConfig().set("solo-survival.survive-seconds", value);
+        int minutes = Math.max(1, (int) Math.round(value / 60.0));
+        plugin.getConfig().set("match.duration-minutes", minutes);
         plugin.saveConfig();
     }
 

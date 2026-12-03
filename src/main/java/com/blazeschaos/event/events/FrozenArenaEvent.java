@@ -60,8 +60,8 @@ public final class FrozenArenaEvent extends ChaosEvent {
         for (Player player : game.getAlivePlayers()) {
             player.removePotionEffect(PotionEffectType.SLOWNESS);
         }
-        if (settingBool("cleanup", true) && game.getInstanceWorld() != null) {
-            game.tempBlocks().restoreAll(game.getInstanceWorld());
+        if (settingBool("cleanup", true)) {
+            game.requestTerrainRestore();
         }
     }
 }

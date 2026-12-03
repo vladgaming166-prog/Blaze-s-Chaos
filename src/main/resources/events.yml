@@ -1,6 +1,6 @@
 # Chaos Event Configuration - fully configurable per event
 interval-seconds: 60
-first-event-delay-seconds: 20
+first-event-delay-seconds: 30
 max-concurrent-events: 2
 events-per-wave: 1
 announce-sound: ENTITY_ENDER_DRAGON_GROWL
