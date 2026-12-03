@@ -1,0 +1,89 @@
+# Vanilla chest GUI — no resource-pack / ItemsAdder textures.
+# Any item can be a PLAYER_HEAD with head-texture (base64, URL, hash, or player name).
+id: main-menu
+title: "<gradient:#FF4500:#FFD700><bold>Blaze's Chaos</bold></gradient>"
+size: 54
+permission: blazechaos.gui
+open-sound: BLOCK_CHEST_OPEN
+click-sound: UI_BUTTON_CLICK
+
+filler:
+  enabled: true
+  material: GRAY_STAINED_GLASS_PANE
+  name: " "
+  action: NONE
+
+items:
+  play:
+    slot: 13
+    material: PLAYER_HEAD
+    # Replace with your custom head texture value
+    head-texture: "62ac4b0b24792d63e69764c56e83d1c6521c04886b082786cd10b6857ba1461d"
+    name: "<gradient:#00ff88:#00aa55><bold>Play Chaos</bold></gradient>"
+    lore:
+      - "<gray>Open the game selector"
+      - ""
+      - "<yellow>Click to play</yellow>"
+    action: OPEN_GAME_SELECTOR
+  statistics:
+    slot: 15
+    material: PLAYER_HEAD
+    head-texture: "a8d5d2171c962024d24e43a231a5073f239ca969320f322176c0d59f31365ed4"
+    name: "<green>Statistics</green>"
+    lore:
+      - "<gray>Wins, XP, records"
+    action: OPEN_STATISTICS
+  cosmetics:
+    slot: 11
+    material: PLAYER_HEAD
+    head-texture: "e36ae6d4b56c371fee5e1abc26b13063c6ad3f8b65358f0147858c23104e3e4"
+    name: "<light_purple>Cosmetics</light_purple>"
+    lore:
+      - "<gray>Trails and victory effects"
+    action: OPEN_COSMETICS
+  maps:
+    slot: 29
+    material: PLAYER_HEAD
+    head-texture: "1c76c3c5af9c238736d4563104099a2b12d8c1184259e131023c41440a5b2"
+    name: "<aqua>Maps</aqua>"
+    lore:
+      - "<gray>Choose an arena"
+    action: OPEN_MAP_SELECTOR
+  difficulty:
+    slot: 31
+    material: PLAYER_HEAD
+    head-texture: "3ed50ba68a85081c56efc6216a660f0e917301a5c9c9b78248c9140df43d84c"
+    name: "<gold>Difficulty</gold>"
+    lore:
+      - "<gray>Current: <white>%blazechaos_difficulty%"
+    action: OPEN_DIFFICULTY_SELECTOR
+    permission: blazechaos.admin
+  build:
+    slot: 33
+    material: PLAYER_HEAD
+    head-texture: "a1b8c5b5c0d4e5f60718293a4b5c6d7e8f90123456789abcdef"
+    name: "<green>Build Your Own Map</green>"
+    lore:
+      - "<gray>Isolated creative plot"
+    action: JOIN_BUILD
+  settings:
+    slot: 38
+    material: COMPARATOR
+    name: "<yellow>Settings</yellow>"
+    action: OPEN_SETTINGS
+  achievements:
+    slot: 40
+    material: GOLDEN_APPLE
+    name: "<gold>Achievements</gold>"
+    action: OPEN_ACHIEVEMENTS
+  admin:
+    slot: 42
+    material: COMMAND_BLOCK
+    name: "<red>Admin Panel</red>"
+    action: OPEN_ADMIN_PANEL
+    permission: blazechaos.admin
+  close:
+    slot: 49
+    material: BARRIER
+    name: "<red>Close</red>"
+    action: CLOSE

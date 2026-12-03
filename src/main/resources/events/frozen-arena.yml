@@ -1,0 +1,17 @@
+# Frozen Arena
+# Water and surfaces freeze map-wide.
+enabled: true
+duration: 30
+chance: 7
+cooldown: 90
+start-delay: 0
+warning-seconds: 3
+intensity: 1.0
+speed: 1.0
+display-name: "<gold>Frozen Arena</gold>"
+sound: ENTITY_ENDER_DRAGON_GROWL
+particle: FLAME
+message: "<gray>Chaos event: <white>%event%</white></gray>"
+cleanup: true
+settings:
+  cleanup: true

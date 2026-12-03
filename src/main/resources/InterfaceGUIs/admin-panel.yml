@@ -1,0 +1,72 @@
+id: admin-panel
+title: "<red>Admin Panel</red>"
+size: 54
+permission: blazechaos.admin
+filler:
+  enabled: true
+  material: RED_STAINED_GLASS_PANE
+  name: " "
+items:
+  overview:
+    slot: 4
+    material: BOOK
+    name: "<gold>Server overview</gold>"
+    action: NONE
+  start:
+    slot: 19
+    material: LIME_CONCRETE
+    name: "<green>Force start</green>"
+    action: FORCE_START
+  stop:
+    slot: 20
+    material: RED_CONCRETE
+    name: "<red>Stop game</red>"
+    action: STOP_GAME
+  next:
+    slot: 21
+    material: CLOCK
+    name: "<yellow>Force next event</yellow>"
+    action: "COMMAND:bc next"
+  difficulty:
+    slot: 22
+    material: NETHERITE_INGOT
+    name: "<gold>Change difficulty</gold>"
+    action: OPEN_DIFFICULTY_SELECTOR
+  maps:
+    slot: 23
+    material: GRASS_BLOCK
+    name: "<aqua>Manage maps</aqua>"
+    action: OPEN_MAP_SELECTOR
+  reload:
+    slot: 24
+    material: HOPPER
+    name: "<white>Reload configs</white>"
+    action: RELOAD
+  stats:
+    slot: 30
+    material: PLAYER_HEAD
+    head-texture: Steve
+    name: "<green>Statistics</green>"
+    action: OPEN_STATISTICS
+  events:
+    slot: 31
+    material: BLAZE_POWDER
+    name: "<gold>Events</gold>"
+    lore:
+      - "<gray>Use /bc troll <event> <seconds>"
+    action: "COMMAND:bc troll"
+  build:
+    slot: 32
+    material: BRICKS
+    name: "<green>Custom maps</green>"
+    action: OPEN_BUILD_MENU
+  debug:
+    slot: 40
+    material: REDSTONE
+    name: "<red>Toggle debug</red>"
+    action: "COMMAND:bc debug"
+  back:
+    slot: 49
+    material: ARROW
+    name: "<red>Back</red>"
+    action: BACK

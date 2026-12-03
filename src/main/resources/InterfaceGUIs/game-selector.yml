@@ -1,0 +1,47 @@
+id: game-selector
+title: "<gradient:#FF4500:#FFD700>Select Mode</gradient>"
+size: 27
+open-sound: UI_BUTTON_CLICK
+click-sound: UI_BUTTON_CLICK
+filler:
+  enabled: true
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+items:
+  solo:
+    slot: 10
+    material: IRON_SWORD
+    name: "<aqua>Solo</aqua>"
+    lore:
+      - "<gray>Last player standing"
+    action: JOIN_SOLO
+  teams:
+    slot: 11
+    material: GOLDEN_SWORD
+    name: "<green>Teams</green>"
+    action: JOIN_TEAMS
+  mega:
+    slot: 12
+    material: DIAMOND_SWORD
+    name: "<gold>Mega</gold>"
+    action: JOIN_MEGA
+  survival:
+    slot: 13
+    material: AMETHYST_SHARD
+    name: "<light_purple>Solo Survival</light_purple>"
+    action: JOIN_SOLO_SURVIVAL
+  build:
+    slot: 14
+    material: GRASS_BLOCK
+    name: "<green>Build Your Own Map</green>"
+    action: JOIN_BUILD
+  maps:
+    slot: 16
+    material: MAP
+    name: "<aqua>Choose Map</aqua>"
+    action: OPEN_MAP_SELECTOR
+  back:
+    slot: 22
+    material: ARROW
+    name: "<red>Back</red>"
+    action: BACK

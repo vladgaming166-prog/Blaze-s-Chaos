@@ -1,0 +1,34 @@
+id: achievements
+title: "<gold>Achievements</gold>"
+size: 27
+filler:
+  enabled: true
+  material: YELLOW_STAINED_GLASS_PANE
+  name: " "
+items:
+  first_win:
+    slot: 11
+    material: GOLDEN_SWORD
+    name: "<gold>First Victory</gold>"
+    lore:
+      - "<gray>Win a Blaze's Chaos match"
+    action: NONE
+  survivor:
+    slot: 13
+    material: SHIELD
+    name: "<aqua>Survivor</aqua>"
+    lore:
+      - "<gray>Survive 5 minutes in a match"
+    action: NONE
+  impossible:
+    slot: 15
+    material: NETHERITE_HELMET
+    name: "<dark_red>Impossible</dark_red>"
+    lore:
+      - "<gray>Win on Impossible difficulty"
+    action: NONE
+  back:
+    slot: 22
+    material: ARROW
+    name: "<red>Back</red>"
+    action: BACK

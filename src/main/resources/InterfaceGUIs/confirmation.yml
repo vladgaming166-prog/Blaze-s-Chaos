@@ -1,0 +1,18 @@
+id: confirmation
+title: "<red>Are you sure?</red>"
+size: 27
+filler:
+  enabled: true
+  material: BLACK_STAINED_GLASS_PANE
+  name: " "
+items:
+  confirm:
+    slot: 11
+    material: LIME_CONCRETE
+    name: "<green>Confirm</green>"
+    action: CONFIRM
+  cancel:
+    slot: 15
+    material: RED_CONCRETE
+    name: "<red>Cancel</red>"
+    action: CANCEL

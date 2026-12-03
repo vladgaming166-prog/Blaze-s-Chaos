@@ -1,0 +1,21 @@
+id: cosmetics
+title: "<light_purple>Cosmetics</light_purple>"
+size: 27
+filler:
+  enabled: true
+  material: MAGENTA_STAINED_GLASS_PANE
+  name: " "
+items:
+  shop:
+    slot: 13
+    material: FIREWORK_ROCKET
+    name: "<light_purple>Open cosmetic shop</light_purple>"
+    lore:
+      - "<gray>Trails, victory and elimination effects"
+      - "<dark_gray>Cosmetics never affect gameplay"
+    action: "COMMAND:bc shop"
+  back:
+    slot: 22
+    material: ARROW
+    name: "<red>Back</red>"
+    action: BACK

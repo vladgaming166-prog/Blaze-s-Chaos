@@ -1,0 +1,11 @@
+info:
+  namespace: blazeschaos
+items:
+  chaos_shard:
+    name: "&d&lChaos Shard"
+    material: AMETHYST_SHARD
+    lore:
+      - "&7The heart of chaos."
+      - "&eObtain this to win Solo Survival."
+    graphics:
+      texture: item/chaos_shard

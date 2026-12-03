@@ -1,0 +1,17 @@
+# Darkness
+# Pitch black with occasional lightning.
+enabled: true
+duration: 30
+chance: 10
+cooldown: 70
+start-delay: 0
+warning-seconds: 2
+intensity: 1.0
+speed: 1.0
+display-name: "<gold>Darkness</gold>"
+sound: ENTITY_ENDER_DRAGON_GROWL
+particle: FLAME
+message: "<gray>Chaos event: <white>%event%</white></gray>"
+cleanup: true
+settings:
+  {}

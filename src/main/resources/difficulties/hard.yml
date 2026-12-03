@@ -1,0 +1,14 @@
+display: "<gold>Hard</gold>"
+frequency-multiplier: 1.35
+intensity-multiplier: 1.4
+damage-multiplier: 1.35
+rise-speed-multiplier: 1.35
+meteor-multiplier: 1.4
+lightning-multiplier: 1.4
+mob-multiplier: 1.35
+explosion-multiplier: 1.4
+knockback-multiplier: 1.3
+warning-multiplier: 0.8
+combined-chance: 0.18
+scale-per-minute: 0.05
+grace-seconds: 4

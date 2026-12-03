@@ -1,0 +1,15 @@
+# EASY — more warning, slower events, lower damage
+display: "<green>Easy</green>"
+frequency-multiplier: 0.65
+intensity-multiplier: 0.7
+damage-multiplier: 0.7
+rise-speed-multiplier: 0.65
+meteor-multiplier: 0.7
+lightning-multiplier: 0.7
+mob-multiplier: 0.7
+explosion-multiplier: 0.7
+knockback-multiplier: 0.75
+warning-multiplier: 1.5
+combined-chance: 0.04
+scale-per-minute: 0.02
+grace-seconds: 8
